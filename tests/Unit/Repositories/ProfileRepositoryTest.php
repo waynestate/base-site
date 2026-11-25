@@ -291,6 +291,10 @@ final class ProfileRepositoryTest extends TestCase
 
         $this->travel(61)->seconds();
 
+        // Triggers SWR and queues the deferred refresh that sees the profile was removed
+        $profileRepository->getProfile($site_id, $accessid);
+        app(\Illuminate\Support\Defer\DeferredCallbackCollection::class)->invoke();
+
         $profile = $profileRepository->getProfile($site_id, $accessid);
 
         $this->assertEmpty($profile['profile']);
@@ -319,6 +323,7 @@ final class ProfileRepositoryTest extends TestCase
         $this->travel(61)->seconds();
 
         $profile = $profileRepository->getProfile($site_id, $accessid);
+        app(\Illuminate\Support\Defer\DeferredCallbackCollection::class)->invoke();
 
         $this->assertNotEmpty($profile['profile']);
         $this->assertEquals($existing_profile['profile'], $profile['profile']);
@@ -1113,9 +1118,11 @@ final class ProfileRepositoryTest extends TestCase
 
         $profileRepository->getNewsArticles('aa0000');
 
-        // Expire the good copy so the next request goes back to the API and fails
+        // Expire the good copy so the next request triggers a deferred refresh that fails
         $this->travel(61)->seconds();
 
+        $this->assertEquals($return['data'], $profileRepository->getNewsArticles('aa0000'));
+        app(\Illuminate\Support\Defer\DeferredCallbackCollection::class)->invoke();
         $this->assertEquals($return['data'], $profileRepository->getNewsArticles('aa0000'));
 
         $this->travelBack();

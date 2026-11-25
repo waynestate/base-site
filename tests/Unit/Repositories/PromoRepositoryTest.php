@@ -665,6 +665,10 @@ final class PromoRepositoryTest extends TestCase
 
         $this->travel(61)->seconds();
 
+        // Triggers SWR and queues the deferred refresh that sees the promo was removed
+        $promoRepository->getPromoView($id);
+        app(\Illuminate\Support\Defer\DeferredCallbackCollection::class)->invoke();
+
         $promo = $promoRepository->getPromoView($id);
         $this->assertEmpty($promo['promo']);
         $this->assertArrayNotHasKey('api_failed', $promo);
@@ -694,6 +698,7 @@ final class PromoRepositoryTest extends TestCase
         $this->travel(61)->seconds();
 
         $promo = $promoRepository->getPromoView($id);
+        app(\Illuminate\Support\Defer\DeferredCallbackCollection::class)->invoke();
         $this->assertEquals($promo_return, $promo['promo']);
         $this->assertArrayNotHasKey('api_failed', $promo);
 

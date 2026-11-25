@@ -11,6 +11,7 @@ use App\Repositories\ProfileRepository;
 use App\Repositories\PromoRepository;
 use App\Repositories\TopicRepository;
 use Illuminate\Cache\Repository;
+use Illuminate\Support\Carbon;
 use Mockery;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -19,7 +20,7 @@ use Waynestate\Api\News;
 
 final class CachePrefixTest extends TestCase
 {
-    /** @var array<string, mixed> */
+    /** @var array<string, array{value: mixed, ttl: mixed}> */
     private array $captured = [];
 
     private function mockCapturingCache(): Repository
@@ -29,7 +30,7 @@ final class CachePrefixTest extends TestCase
         $cache = Mockery::mock(Repository::class);
         $cache->shouldReceive('get')->andReturn(null);
         $cache->shouldReceive('put')->andReturnUsing(function (string $key, $value, $ttl) {
-            $this->captured[$key] = $ttl;
+            $this->captured[$key] = ['value' => $value, 'ttl' => $ttl];
 
             return true;
         });
@@ -39,9 +40,19 @@ final class CachePrefixTest extends TestCase
         return $cache;
     }
 
+    private function assertFreshTtl(int $expected_seconds, string $key): void
+    {
+        $entry = $this->captured[$key]['value'];
+        $this->assertIsArray($entry);
+        $this->assertTrue($entry['__swr'] ?? false);
+        $this->assertSame(Carbon::now()->getTimestamp() + $expected_seconds, $entry['fresh_until']);
+    }
+
     #[Test]
     public function profile_repository_caches_under_profile_and_articles_prefixes_with_area_ttls(): void
     {
+        $this->freezeTime();
+
         config([
             'cache.ttl' => 600,
             'cache.ttls.profile' => 86400,
@@ -75,17 +86,19 @@ final class CachePrefixTest extends TestCase
         $this->assertCount(1, $article_keys);
 
         foreach ($profile_keys as $key) {
-            $this->assertSame(86400, $this->captured[$key]);
+            $this->assertFreshTtl(86400, $key);
         }
 
         foreach ($article_keys as $key) {
-            $this->assertSame(600, $this->captured[$key]);
+            $this->assertFreshTtl(600, $key);
         }
     }
 
     #[Test]
     public function menu_repository_caches_under_cms_menuitems_prefix_with_menus_ttl(): void
     {
+        $this->freezeTime();
+
         config([
             'cache.ttl' => 600,
             'cache.ttls.menus' => 86400,
@@ -101,12 +114,14 @@ final class CachePrefixTest extends TestCase
         $primary_keys = array_values(array_filter(array_keys($this->captured), fn ($key) => !str_starts_with($key, 'stale_')));
         $this->assertCount(1, $primary_keys);
         $this->assertStringStartsWith('cms.menuitems.', $primary_keys[0]);
-        $this->assertSame(86400, $this->captured[$primary_keys[0]]);
+        $this->assertFreshTtl(86400, $primary_keys[0]);
     }
 
     #[Test]
     public function promo_repositories_cache_under_cms_promotions_prefix(): void
     {
+        $this->freezeTime();
+
         config([
             'cache.ttl' => 600,
             'cache.ttls.promos' => null,
@@ -131,13 +146,15 @@ final class CachePrefixTest extends TestCase
 
         foreach ($primary_keys as $key) {
             $this->assertStringStartsWith('cms.promotions.', $key);
-            $this->assertSame(600, $this->captured[$key]);
+            $this->assertFreshTtl(600, $key);
         }
     }
 
     #[Test]
     public function news_and_topic_repositories_cache_under_articles_prefix(): void
     {
+        $this->freezeTime();
+
         config([
             'cache.ttl' => 600,
             'cache.ttls.articles' => null,
@@ -158,13 +175,15 @@ final class CachePrefixTest extends TestCase
 
         foreach ($primary_keys as $key) {
             $this->assertStringStartsWith('articles.', $key);
-            $this->assertSame(600, $this->captured[$key]);
+            $this->assertFreshTtl(600, $key);
         }
     }
 
     #[Test]
     public function event_repository_caches_under_calendar_prefix(): void
     {
+        $this->freezeTime();
+
         config([
             'cache.ttl' => 600,
             'cache.ttls.calendar' => null,
@@ -184,7 +203,7 @@ final class CachePrefixTest extends TestCase
 
         foreach ($primary_keys as $key) {
             $this->assertStringStartsWith('calendar.', $key);
-            $this->assertSame(600, $this->captured[$key]);
+            $this->assertFreshTtl(600, $key);
         }
     }
 }
