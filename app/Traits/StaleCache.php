@@ -8,6 +8,22 @@ use Throwable;
 trait StaleCache
 {
     /**
+     * Resolve the cache TTL for an area, honoring cache.ttl = 0 as a global cache disable.
+     */
+    protected function cacheTtl(string $area): int
+    {
+        $global_ttl = (int) config('cache.ttl', 600);
+
+        if ($global_ttl === 0) {
+            return 0;
+        }
+
+        $area_ttl = config('cache.ttls.'.$area);
+
+        return $area_ttl !== null ? (int) $area_ttl : $global_ttl;
+    }
+
+    /**
      * Cache the result of a callback, falling back to a long-lived stale copy when the callback fails or returns null (API/DB outage),
      *  and falling back to $default when no stale copy exists yet (cold start).
      *

@@ -22,6 +22,11 @@ final class StaleCacheTest extends TestCase
             {
                 $this->cache = $cache;
             }
+
+            public function resolveTtl(string $area): int
+            {
+                return $this->cacheTtl($area);
+            }
         };
     }
 
@@ -279,5 +284,47 @@ final class StaleCacheTest extends TestCase
 
         $this->assertEquals($stale_value, $result);
         $this->assertNull(app(Repository::class)->get($key));
+    }
+
+    #[Test]
+    public function cache_ttl_uses_area_override_when_configured(): void
+    {
+        config([
+            'cache.ttl' => 600,
+            'cache.ttls.profile' => 86400,
+            'cache.ttls.menus' => 86400,
+        ]);
+
+        $this->assertSame(86400, $this->subject()->resolveTtl('profile'));
+        $this->assertSame(86400, $this->subject()->resolveTtl('menus'));
+    }
+
+    #[Test]
+    public function cache_ttl_falls_back_to_global_ttl_when_area_is_unset(): void
+    {
+        config([
+            'cache.ttl' => 600,
+            'cache.ttls.promos' => null,
+            'cache.ttls.articles' => null,
+            'cache.ttls.calendar' => null,
+        ]);
+
+        $this->assertSame(600, $this->subject()->resolveTtl('promos'));
+        $this->assertSame(600, $this->subject()->resolveTtl('articles'));
+        $this->assertSame(600, $this->subject()->resolveTtl('calendar'));
+    }
+
+    #[Test]
+    public function cache_ttl_returns_zero_for_all_areas_when_global_ttl_is_zero(): void
+    {
+        config([
+            'cache.ttl' => 0,
+            'cache.ttls.profile' => 86400,
+            'cache.ttls.menus' => 86400,
+        ]);
+
+        $this->assertSame(0, $this->subject()->resolveTtl('profile'));
+        $this->assertSame(0, $this->subject()->resolveTtl('menus'));
+        $this->assertSame(0, $this->subject()->resolveTtl('promos'));
     }
 }

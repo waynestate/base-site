@@ -51,7 +51,7 @@ class ProfileRepository implements ProfileRepositoryContract
             'groups' => !empty($selected_group) ? $this->expandParentGroups($site_id, $selected_group) : $selected_group,
         ];
 
-        $profile_listing = $this->rememberWithFallback($params['method'].md5(serialize($params)), config('cache.ttl'), function () use ($params) {
+        $profile_listing = $this->rememberWithFallback($params['method'].md5(serialize($params)), $this->cacheTtl('profile'), function () use ($params) {
             $this->wsuApi->nextRequestProduction();
 
             return $this->wsuApi->sendRequest($params['method'], $params);
@@ -244,7 +244,7 @@ class ProfileRepository implements ProfileRepositoryContract
             'site_id' => $site_id,
         ];
 
-        return $this->rememberWithFallback($params['method'].md5(serialize($params)), config('cache.ttl'), function () use ($params) {
+        return $this->rememberWithFallback($params['method'].md5(serialize($params)), $this->cacheTtl('profile'), function () use ($params) {
             $this->wsuApi->nextRequestProduction();
 
             return $this->wsuApi->sendRequest($params['method'], $params);
@@ -300,7 +300,7 @@ class ProfileRepository implements ProfileRepositoryContract
             'include_courses' => 'true',
         ];
 
-        $profiles = $this->rememberWithFallback($params['method'].md5(serialize($params)), config('cache.ttl'), function () use ($params) {
+        $profiles = $this->rememberWithFallback($params['method'].md5(serialize($params)), $this->cacheTtl('profile'), function () use ($params) {
             $this->wsuApi->nextRequestProduction();
 
             return $this->wsuApi->sendRequest($params['method'], $params);
@@ -360,7 +360,7 @@ class ProfileRepository implements ProfileRepositoryContract
         ];
 
         // Let failures reach rememberWithFallback (don't catch them in here) so it falls back to the last good copy instead of caching no articles
-        $articles = $this->rememberWithFallback($params['method'].md5(serialize($params)), config('cache.ttl'), function () use ($params) {
+        $articles = $this->rememberWithFallback('articles.'.$params['method'].md5(serialize($params)), $this->cacheTtl('articles'), function () use ($params) {
             $articles = $this->newsApi->request($params['method'], $params);
 
             // The news API returns false instead of throwing for some failures
@@ -584,7 +584,7 @@ class ProfileRepository implements ProfileRepositoryContract
             'accessids' => $accessids,
         ];
 
-        $profile_images = $this->rememberWithFallback($params['method'].md5(serialize($params)), config('cache.ttl'), function () use ($params) {
+        $profile_images = $this->rememberWithFallback($params['method'].md5(serialize($params)), $this->cacheTtl('profile'), function () use ($params) {
             $this->wsuApi->nextRequestProduction();
 
             return $this->wsuApi->sendRequest($params['method'], $params);

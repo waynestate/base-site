@@ -275,6 +275,7 @@ final class ProfileRepositoryTest extends TestCase
     public function getting_profile_that_was_removed_should_not_fall_back_to_the_stale_copy(): void
     {
         Config::set('cache.ttl', 60);
+        Config::set('cache.ttls.profile', 60);
 
         $site_id = $this->faker->numberBetween(1, 10);
         $accessid = $this->faker->word();
@@ -302,6 +303,7 @@ final class ProfileRepositoryTest extends TestCase
     public function getting_profile_with_api_error_should_fall_back_to_the_stale_copy(): void
     {
         Config::set('cache.ttl', 60);
+        Config::set('cache.ttls.profile', 60);
 
         $site_id = $this->faker->numberBetween(1, 10);
         $accessid = $this->faker->word();

@@ -29,6 +29,7 @@
     <env name="BROADCAST_CONNECTION" value="null"/>
     <env name="PULSE_ENABLED" value="false"/>
     <env name="NIGHTWATCH_ENABLED" value="false"/>
+    <env name="TTL" value="0"/>
   </php>
   <source>
     <include>

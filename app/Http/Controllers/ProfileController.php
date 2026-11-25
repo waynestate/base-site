@@ -100,9 +100,9 @@ class ProfileController extends Controller
         // Get the profile information
         $profile = $this->profile->getProfile($site_id, $request->accessid);
 
-        // An API failure isn't a missing profile, so don't report it as a 404
+        // An API failure isn't a missing profile, so signal a temporary outage instead of a 404 or 500
         if (!empty($profile['api_failed'])) {
-            abort(500);
+            abort(503, '', ['Retry-After' => 300]);
         }
 
         // Make sure the profile exists
