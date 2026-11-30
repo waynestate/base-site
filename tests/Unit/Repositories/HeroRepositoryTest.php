@@ -581,4 +581,79 @@ final class HeroRepositoryTest extends TestCase
 
         $this->assertEquals('1', $result['hero']['component']['limit']);
     }
+
+    #[Test]
+    public function explicit_placement_option_overrides_hero_full_controllers(): void
+    {
+        config([
+            'base.hero_placement' => 'contained',
+            'base.hero_full_controllers' => ['HomepageController'],
+        ]);
+
+        $promos = [
+            'hero' => [
+                ['title' => 'Hero 1', 'option' => 'contained'],
+            ],
+        ];
+
+        $data = [
+            'page' => [
+                'controller' => 'HomepageController',
+            ],
+        ];
+
+        $result = $this->heroRepository->setHero($promos, $data);
+
+        $this->assertEquals('contained', $result['hero']['component']['heroPlacement']);
+    }
+
+    #[Test]
+    public function controller_in_hero_full_controllers_resolves_to_full_width_when_no_explicit_placement(): void
+    {
+        config([
+            'base.hero_placement' => 'contained',
+            'base.hero_full_controllers' => ['HomepageController'],
+        ]);
+
+        $promos = [
+            'hero' => [
+                ['title' => 'Hero 1', 'option' => ''],
+            ],
+        ];
+
+        $data = [
+            'page' => [
+                'controller' => 'HomepageController',
+            ],
+        ];
+
+        $result = $this->heroRepository->setHero($promos, $data);
+
+        $this->assertEquals('full-width', $result['hero']['component']['heroPlacement']);
+    }
+
+    #[Test]
+    public function controller_not_in_hero_full_controllers_falls_back_to_hero_placement(): void
+    {
+        config([
+            'base.hero_placement' => 'contained',
+            'base.hero_full_controllers' => ['HomepageController'],
+        ]);
+
+        $promos = [
+            'hero' => [
+                ['title' => 'Hero 1', 'option' => ''],
+            ],
+        ];
+
+        $data = [
+            'page' => [
+                'controller' => 'ChildpageController',
+            ],
+        ];
+
+        $result = $this->heroRepository->setHero($promos, $data);
+
+        $this->assertEquals('contained', $result['hero']['component']['heroPlacement']);
+    }
 }

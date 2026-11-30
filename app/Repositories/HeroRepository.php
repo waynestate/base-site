@@ -92,7 +92,7 @@ class HeroRepository implements HeroRepositoryContract
             }
 
             // Determine placement
-            $placement = $this->mapPlacement($promoOption, $componentOption);
+            $placement = $this->mapPlacement($promoOption, $componentOption, $data['page']['controller'] ?? '');
             if ($placement) {
                 $hero['component']['heroPlacement'] = $placement;
             }
@@ -244,7 +244,7 @@ class HeroRepository implements HeroRepositoryContract
     /**
      * Map keywords to hero placements.
      */
-    private function mapPlacement(string $promoOption, string $componentOption): ?string
+    private function mapPlacement(string $promoOption, string $componentOption, string $controller = ''): ?string
     {
         $placementMap = [
             'contained' => ['contained'],
@@ -261,6 +261,10 @@ class HeroRepository implements HeroRepositoryContract
                     }
                 }
             }
+        }
+
+        if (!empty($controller) && in_array($controller, config('base.hero_full_controllers', []), true)) {
+            return 'full-width';
         }
 
         return config('base.hero_placement');
