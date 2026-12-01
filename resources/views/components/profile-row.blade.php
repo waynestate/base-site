@@ -7,7 +7,7 @@ $headingLevel => string // 'h2' or 'h3', default 'h2'
 @endphp
 <div class="flex gap-x-4 md:gap-x-6 items-start">
     <div class="w-1/3 md:w-1/4 shrink-0">
-        <a href="{{ $profile['link'] }}" class="block aspect-portrait">
+        <a href="{{ $profile['link'] }}" class="block aspect-portrait" aria-hidden="true" tabindex="-1">
             @image(!empty($profile['data']['Picture']['url']) ? $profile['data']['Picture']['url'] : '/_resources/images/no-photo.svg', '', 'h-full w-full object-cover object-center')
         </a>
     </div>
