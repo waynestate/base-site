@@ -41,7 +41,6 @@
 
 @mixin gold-button-base {
     @include button-base(
-        $color: colors.$green-800,
         $background-color: colors.$gold-300,
         $background-color-hover: colors.$gold-200
     );
@@ -49,7 +48,6 @@
 
 @mixin gold-gradient-button-base {
     @include button-base(
-        $color: colors.$green-800,
         $background-color: colors.$gold-200,
         $background-color-hover: colors.$gold-100
     );
