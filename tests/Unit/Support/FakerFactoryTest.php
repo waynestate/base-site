@@ -7,6 +7,7 @@ use Faker\Factory;
 use Faker\Generator;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
+use WeakReference;
 
 final class FakerFactoryTest extends TestCase
 {
@@ -37,5 +38,35 @@ final class FakerFactoryTest extends TestCase
         $generator2 = $factory->create();
 
         $this->assertSame($generator1, $generator2);
+    }
+
+    #[Test]
+    public function reuses_faker_generator_across_test_lifecycles_without_gc_reseeding_rng(): void
+    {
+        $previousGenerator = WeakReference::create(fake());
+
+        $this->tearDown();
+        $this->setUp();
+
+        fake()->seed(1234);
+        gc_collect_cycles();
+        $afterGc = fake()->sentence();
+
+        fake()->seed(1234);
+        $expected = fake()->sentence();
+
+        $this->assertSame($expected, $afterGc);
+        $this->assertSame($previousGenerator->get(), fake());
+    }
+
+    #[Test]
+    public function resets_unique_generator_state_across_test_lifecycles(): void
+    {
+        $this->assertSame(1, $this->faker->unique()->numberBetween(1, 1));
+
+        $this->tearDown();
+        $this->setUp();
+
+        $this->assertSame(1, $this->faker->unique()->numberBetween(1, 1));
     }
 }

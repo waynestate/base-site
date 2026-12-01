@@ -2,11 +2,21 @@
 
 namespace Tests;
 
+use Faker\Factory;
+use Faker\Generator;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 
 abstract class TestCase extends BaseTestCase
 {
+    /**
+     * Process-wide Faker generators keyed by locale to avoid destructing
+     * cyclic Generator instances and reseeding mt_rand() during GC.
+     *
+     * @var array<string, Generator>
+     */
+    protected static array $sharedFakers = [];
+
     /**
      * Ran before every test.
      */
@@ -35,7 +45,12 @@ abstract class TestCase extends BaseTestCase
             ThrottleRequests::class,
         );
 
-        // Shared faker instance that every test can use
+        // Shared faker instance reused across tests with fresh unique() state
+        $locale = config('app.faker_locale') ?? 'en_US';
+        $generator = self::$sharedFakers[$locale] ??= Factory::create($locale);
+        $generator->unique(true);
+
+        $this->app->instance(Generator::class.':'.$locale, $generator);
         $this->faker = fake();
     }
 }
