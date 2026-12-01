@@ -259,7 +259,7 @@ class ProfileRepository implements ProfileRepositoryContract
         $profile_groups = $this->getGroupsListing($site_id);
 
         // Filter down the groups based on the parent group from the config
-        $parent_group_id = (config('base.profile_parent_group_id')) ?? config('base.profile.parent_group_id');
+        $parent_group_id = (int) (config('base.profile_parent_group_id') ?? config('base.profile.parent_group_id'));
         // When the API fails with no last good copy there are no results, so the dropdown falls back to "All Profiles"
         $profile_groups['results'] = collect($profile_groups['results'] ?? [])
             ->filter(function ($item) use ($parent_group_id) {

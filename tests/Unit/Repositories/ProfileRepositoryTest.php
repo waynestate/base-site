@@ -149,6 +149,27 @@ final class ProfileRepositoryTest extends TestCase
     }
 
     #[Test]
+    public function getting_dropdown_of_groups_with_string_parent_group_id_should_contain_all_the_groups(): void
+    {
+        config(['base.profile.parent_group_id' => '0']);
+
+        $return = [
+            'results' => app(ProfileGroup::class)->create(5),
+        ];
+
+        $wsuApi = Mockery::mock(Connector::class);
+        $wsuApi->shouldReceive('sendRequest')->with('profile.groups.listing', Mockery::type('array'))->once()->andReturn($return);
+        $wsuApi->shouldReceive('nextRequestProduction')->once();
+
+        $dropdown = app(ProfileRepository::class, ['wsuApi' => $wsuApi])->getDropdownOfGroups($this->faker->numberBetween(1, 10));
+
+        $this->assertArrayNotHasKey('single_group', $dropdown);
+        collect($return['results'])->each(function ($item) use ($dropdown) {
+            $this->assertTrue(in_array($item['display_name'], current($dropdown)));
+        });
+    }
+
+    #[Test]
     public function getting_dropdown_of_groups_should_only_contain_forced_groups(): void
     {
         config(['base.profile.parent_group_id' => 0]);
