@@ -206,7 +206,7 @@ class TemplateGuideController extends Controller
             'accordion-201' => [
                 'data' => [
                     0 => [
-                        'promo_item_id' => 'component-config-two-col',
+                        'promo_item_id' => 'component_config_two_col',
                         'title' => 'Two unequal columns configuration',
                         'description' => '',
                         'tr1' => [
@@ -283,7 +283,7 @@ class TemplateGuideController extends Controller
             'accordion-302' => [
                 'data' => [
                     0 => [
-                        'promo_item_id' => 'component-config-two-col',
+                        'promo_item_id' => 'component_config_two_col',
                         'title' => 'Two equal columns configuration',
                         'description' => '',
                         'tr1' => [
@@ -356,7 +356,7 @@ class TemplateGuideController extends Controller
             'accordion-401' => [
                 'data' => [
                     0 => [
-                        'promo_item_id' => 'component-config-narrow-column',
+                        'promo_item_id' => 'component_config_narrow_column',
                         'title' => 'Centered narrow column configuration',
                         'description' => '',
                         'tr1' => [
@@ -393,8 +393,8 @@ class TemplateGuideController extends Controller
             'promo-row-900' => [
                 'data' => app(EmptyPromo::class)->create(1, false, [
                     'title' => 'Offset column',
-                    'description' => '<p>Individual columns in their own row are centered by default. 
-To align columns to the left or right of the content area, apply a class to shift the component by <span class="italic">n</span> number of columns. 
+                    'description' => '<p>Individual columns in their own row are centered by default.
+To align columns to the left or right of the content area, apply a class to shift the component by <span class="italic">n</span> number of columns.
 Use <code>mt:left-span-3</code> to move a component 3 columns from the left.
 Use <code>mt:right-span-3</code> to move a component 3 columns from the right.
 Span values range from 1 to 12. It is important to include the <code>mt:</code> prefix, otherwise the component may be missing from mobile view.
@@ -409,7 +409,7 @@ Span values range from 1 to 12. It is important to include the <code>mt:</code> 
             'accordion-901' => [
                 'data' => [
                     0 => [
-                        'promo_item_id' => 'component-config-offset-column',
+                        'promo_item_id' => 'component_config_offset_column',
                         'title' => 'Offset column configuration',
                         'description' => '',
                         'tr1' => [
@@ -460,7 +460,7 @@ Span values range from 1 to 12. It is important to include the <code>mt:</code> 
             'accordion-1001' => [
                 'data' => [
                     0 => [
-                        'promo_item_id' => 'component-config-background-image',
+                        'promo_item_id' => 'component_config_background_image',
                         'title' => 'Background image component configuration',
                         'description' => '',
                         'tr1' => [
@@ -509,7 +509,7 @@ Span values range from 1 to 12. It is important to include the <code>mt:</code> 
             'accordion-501' => [
                 'data' => [
                     0 => [
-                        'promo_item_id' => 'component-config-row-pairs',
+                        'promo_item_id' => 'component_config_row_pairs',
                         'title' => 'Row pairs configuration',
                         'description' => '',
                         'tr1' => [
@@ -572,7 +572,7 @@ Span values range from 1 to 12. It is important to include the <code>mt:</code> 
                 'data' => app(EmptyPromo::class)->create(1, false, [
                     'title' => 'Customizing gutters',
                     'description' => '
-<p>Control the component\'s padding or margin using the gutter class. 
+<p>Control the component\'s padding or margin using the gutter class.
 Replace the askterisk <code>*</code> in the gutter class with your margin or padding property.
 Padding is used in the example below, however use <code>m</code> for margin instead of <code>p</code> if desired.
 </p>
