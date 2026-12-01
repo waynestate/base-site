@@ -157,7 +157,7 @@ class MenuRepository implements RequestDataRepositoryContract, MenuRepositoryCon
             'include_subsites' => true,
         ];
 
-        $menus = $this->rememberWithFallback($params['method'].md5(serialize($params)), config('cache.ttl'), function () use ($params) {
+        $menus = $this->rememberWithFallback($params['method'].md5(serialize($params)), $this->cacheTtl('menus'), function () use ($params) {
             return $this->wsuApi->sendRequest($params['method'], $params);
         });
 

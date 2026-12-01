@@ -50,9 +50,9 @@ class PromoController extends Controller
     {
         $promo = $this->promo->getPromoView($request->id);
 
-        // The API failed and there's no last good copy, which isn't the same as a missing promo
+        // The API failed and there's no last good copy, so signal a temporary outage instead of a 404 or 500
         if (!empty($promo['api_failed'])) {
-            abort(500);
+            abort(503, '', ['Retry-After' => 300]);
         }
 
         if (empty($promo['promo'])) {

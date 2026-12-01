@@ -50,7 +50,7 @@ class ArticleRepository implements ArticleRepositoryContract
         }
 
         // Let failures reach rememberWithFallback (don't catch them in here) so it falls back to the last good copy instead of caching no articles
-        $articles['articles'] = $this->rememberWithFallback($params['method'].md5(serialize($params)), config('cache.ttl'), function () use ($params) {
+        $articles['articles'] = $this->rememberWithFallback('articles.'.$params['method'].md5(serialize($params)), $this->cacheTtl('articles'), function () use ($params) {
             return $this->newsApi->request($params['method'], $params);
         }, [], function ($value) {
             // The news API returns false instead of throwing for some failures
@@ -89,7 +89,7 @@ class ArticleRepository implements ArticleRepositoryContract
         $failure = null;
 
         // Fall back to the last good copy when the news API fails
-        $article['article'] = $this->rememberWithFallback($params['method'].md5(serialize($params)), config('cache.ttl'), function () use ($params, &$failure) {
+        $article['article'] = $this->rememberWithFallback('articles.'.$params['method'].md5(serialize($params)), $this->cacheTtl('articles'), function () use ($params, &$failure) {
             try {
                 return $this->requestArticle($params);
             } catch (\Throwable $e) {

@@ -38,7 +38,7 @@ class TopicRepository implements TopicRepositoryContract
 
         // Cache the raw response only, and let failures reach rememberWithFallback (don't catch them in here) so it falls back to the last good copy instead of caching no topics
         // The key changed from newsroom-topics when the URLs moved out of the cache, so old copies that already have "All topics" aren't used
-        $topics['topics'] = $this->rememberWithFallback('newsroom-topics-raw'.md5(serialize($params)), config('cache.ttl'), function () use ($params) {
+        $topics['topics'] = $this->rememberWithFallback('articles.newsroom-topics-raw'.md5(serialize($params)), $this->cacheTtl('articles'), function () use ($params) {
             return $this->newsApi->request($params['method'], $params);
         }, [], function ($value) {
             // The news API returns false instead of throwing for some failures
@@ -73,7 +73,7 @@ class TopicRepository implements TopicRepositoryContract
             'method' => 'topic/'.$slug,
         ];
 
-        $topic['topic'] = $this->rememberWithFallback($params['method'].md5(serialize($params)), config('cache.ttl'), function () use ($params) {
+        $topic['topic'] = $this->rememberWithFallback('articles.'.$params['method'].md5(serialize($params)), $this->cacheTtl('articles'), function () use ($params) {
             return $this->newsApi->request($params['method'], $params);
         }, [], function ($value) {
             // The news API returns false instead of throwing for some failures

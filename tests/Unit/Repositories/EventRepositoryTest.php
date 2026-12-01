@@ -143,10 +143,12 @@ final class EventRepositoryTest extends TestCase
 
         $events = $eventRepository->getEvents(1);
 
-        // Expire the good copy so the next request goes back to the API and fails
+        // Expire the good copy so the next request triggers a deferred refresh that fails
         $this->travel(61)->seconds();
 
         $this->assertNotEmpty($events['events']);
+        $this->assertEquals($events, $eventRepository->getEvents(1));
+        app(\Illuminate\Support\Defer\DeferredCallbackCollection::class)->invoke();
         $this->assertEquals($events, $eventRepository->getEvents(1));
 
         $this->travelBack();
@@ -168,9 +170,11 @@ final class EventRepositoryTest extends TestCase
 
         $eventRepository->getEventsFullListing(1);
 
-        // Expire the good copy so the next request goes back to the API and fails
+        // Expire the good copy so the next request triggers a deferred refresh that fails
         $this->travel(61)->seconds();
 
+        $this->assertEquals($return, $eventRepository->getEventsFullListing(1));
+        app(\Illuminate\Support\Defer\DeferredCallbackCollection::class)->invoke();
         $this->assertEquals($return, $eventRepository->getEventsFullListing(1));
 
         $this->travelBack();
