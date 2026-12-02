@@ -57,7 +57,7 @@ final class PromoControllerTest extends TestCase
     }
 
     #[Test]
-    public function promo_show_should_500_instead_of_404_when_the_api_failed(): void
+    public function promo_show_should_503_with_retry_after_instead_of_404_when_the_api_failed(): void
     {
         $promoRepository = Mockery::mock(PromoRepositoryContract::class);
         $promoRepository->shouldReceive('getPromoView')->once()->andReturn(['promotion' => [], 'promo' => [], 'api_failed' => true]);
@@ -65,9 +65,10 @@ final class PromoControllerTest extends TestCase
         try {
             app(PromoController::class, ['promo' => $promoRepository])->show(new Request());
 
-            $this->fail('Expected a 500 HttpException');
+            $this->fail('Expected a 503 HttpException');
         } catch (HttpException $e) {
-            $this->assertEquals(500, $e->getStatusCode());
+            $this->assertEquals(503, $e->getStatusCode());
+            $this->assertEquals(['Retry-After' => 300], $e->getHeaders());
         }
     }
 }

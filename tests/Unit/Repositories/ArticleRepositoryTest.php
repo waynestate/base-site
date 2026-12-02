@@ -325,9 +325,11 @@ final class ArticleRepositoryTest extends TestCase
 
         $articleRepository->find($id, $application_id);
 
-        // Expire the good copy so the next request goes back to the API and fails
+        // Expire the good copy so the next request triggers a deferred refresh that fails
         $this->travel(61)->seconds();
 
+        $this->assertEquals($return, $articleRepository->find($id, $application_id)['article']);
+        app(\Illuminate\Support\Defer\DeferredCallbackCollection::class)->invoke();
         $this->assertEquals($return, $articleRepository->find($id, $application_id)['article']);
 
         $this->travelBack();
@@ -494,10 +496,12 @@ final class ArticleRepositoryTest extends TestCase
 
         $articles = $articleRepository->listing(1);
 
-        // Expire the good copy so the next request goes back to the API and fails
+        // Expire the good copy so the next request triggers a deferred refresh that fails
         $this->travel(61)->seconds();
 
         $this->assertNotEmpty($articles['articles']['data']);
+        $this->assertEquals($articles, $articleRepository->listing(1));
+        app(\Illuminate\Support\Defer\DeferredCallbackCollection::class)->invoke();
         $this->assertEquals($articles, $articleRepository->listing(1));
 
         $this->travelBack();

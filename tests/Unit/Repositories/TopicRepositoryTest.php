@@ -138,10 +138,12 @@ final class TopicRepositoryTest extends TestCase
 
         $topics = $topicRepository->listing(1);
 
-        // Expire the good copy so the next request goes back to the API and fails
+        // Expire the good copy so the next request triggers a deferred refresh that fails
         $this->travel(61)->seconds();
 
         $this->assertNotEmpty($topics['topics']['data']);
+        $this->assertEquals($topics, $topicRepository->listing(1));
+        app(\Illuminate\Support\Defer\DeferredCallbackCollection::class)->invoke();
         $this->assertEquals($topics, $topicRepository->listing(1));
 
         $this->travelBack();

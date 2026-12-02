@@ -121,7 +121,7 @@ final class ProfileControllerTest extends TestCase
     }
 
     #[Test]
-    public function profile_api_failure_should_500_instead_of_404(): void
+    public function profile_api_failure_should_503_with_retry_after_instead_of_404(): void
     {
         $request = new Request();
         $request->accessid = 'aa1234';
@@ -138,9 +138,10 @@ final class ProfileControllerTest extends TestCase
 
         try {
             $profileController->show($request);
-            $this->fail('The API failure should abort with a 500');
+            $this->fail('The API failure should abort with a 503');
         } catch (HttpException $e) {
-            $this->assertEquals(500, $e->getStatusCode());
+            $this->assertEquals(503, $e->getStatusCode());
+            $this->assertEquals(['Retry-After' => 300], $e->getHeaders());
         }
     }
 

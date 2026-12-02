@@ -62,7 +62,7 @@ class HomepageRepository implements HomepageRepositoryContract
             'is_active' => '1',
         ];
 
-        $promos = $this->rememberWithFallback($params['method'].md5(serialize($params)), config('cache.ttl'), function () use ($params) {
+        $promos = $this->rememberWithFallback($params['method'].md5(serialize($params)), $this->cacheTtl('promos'), function () use ($params) {
             return $this->wsuApi->sendRequest($params['method'], $params);
         });
 

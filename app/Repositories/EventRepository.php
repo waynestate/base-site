@@ -47,7 +47,7 @@ class EventRepository implements EventRepositoryContract
 
         // Cache the raw list only — grouping and expiry filtering must run on every
         // call (fresh or stale), not just when the API is actually reached.
-        $events_listing = $this->rememberWithFallback($params['method'].md5(serialize($params)), config('cache.ttl'), function () use ($params) {
+        $events_listing = $this->rememberWithFallback($params['method'].md5(serialize($params)), $this->cacheTtl('calendar'), function () use ($params) {
             $this->wsuApi->nextRequestProduction();
 
             $response = $this->wsuApi->sendRequest($params['method'], $params);
@@ -82,7 +82,7 @@ class EventRepository implements EventRepositoryContract
         // Cache the raw list only — the image-fallback map, expiry filter, and
         // limit must run on every call (fresh or stale), not just when the API
         // is actually reached.
-        $events_listing = $this->rememberWithFallback($params['method'].md5(serialize($params)), config('cache.ttl'), function () use ($params) {
+        $events_listing = $this->rememberWithFallback($params['method'].md5(serialize($params)), $this->cacheTtl('calendar'), function () use ($params) {
             $this->wsuApi->nextRequestProduction();
 
             $response = $this->wsuApi->sendRequest($params['method'], $params);

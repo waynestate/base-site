@@ -66,8 +66,8 @@ class ChildpageWithComponentsController extends Controller
             // Button row - configuration accordion
             'accordion-1' => [
                 'data' => [
-                    0 => [
-                        'promo_item_id' => 'component-config-button-row',
+                    1 => [
+                        'promo_item_id' => 'component_config_button_row',
                         'title' => 'Button row area configuration',
                         'description' => '',
                         'tr1' => [
@@ -100,7 +100,7 @@ class ChildpageWithComponentsController extends Controller
             'accordion-8' => [
                 'data' => [
                     0 => [
-                        'promo_item_id' => 'component-config-spotlight-row',
+                        'promo_item_id' => 'component_config_spotlight_row',
                         'title' => 'Spotlight row area configuration',
                         'description' => '',
                         'tr1' => [
@@ -147,7 +147,7 @@ class ChildpageWithComponentsController extends Controller
             'accordion-3' => [
                 'data' => [
                     0 => [
-                        'promo_item_id' => 'component-config-additional-content',
+                        'promo_item_id' => 'component_config_additional_content',
                         'title' => 'Additional resources area configuration',
                         'description' => '',
                         'tr1' => [
@@ -211,7 +211,7 @@ class ChildpageWithComponentsController extends Controller
             'accordion-4' => [
                 'data' => [
                     0 => [
-                        'promo_item_id' => 'component-config-news',
+                        'promo_item_id' => 'component_config_news',
                         'title' => 'News area configuration',
                         'description' => '',
                         'tr1' => [
@@ -281,7 +281,7 @@ class ChildpageWithComponentsController extends Controller
             'accordion-5' => [
                 'data' => [
                     0 => [
-                        'promo_item_id' => 'component-config-events',
+                        'promo_item_id' => 'component_config_events',
                         'title' => 'Events area configuration',
                         'description' => '',
                         'tr1' => [
@@ -340,7 +340,7 @@ class ChildpageWithComponentsController extends Controller
             'accordion-6' => [
                 'data' => [
                     0 => [
-                        'promo_item_id' => 'component-config-video',
+                        'promo_item_id' => 'component_config_video',
                         'title' => 'Video area configuration',
                         'description' => '',
                         'tr1' => [
@@ -385,7 +385,7 @@ class ChildpageWithComponentsController extends Controller
             'accordion-7' => [
                 'data' => [
                     0 => [
-                        'promo_item_id' => 'component-config-catalog',
+                        'promo_item_id' => 'component_config_catalog',
                         'title' => 'Catalog area configuration',
                         'description' => '',
                         'tr1' => [

@@ -26,3 +26,4 @@ cs_fixer_tmp*
 .env.backup
 /tools
 .yarn/
+AGENTS.md

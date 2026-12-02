@@ -1,34 +1,12 @@
-@use '../utilities/buttons';
+@use '../utilities/buttons' as buttons;
+@use '../utilities/colors' as colors;
+@use '../utilities/type' as type;
 
 .button {
     @include buttons.button-base;
-}
 
-.button--icon-one-line {
-    @apply text-left px-2.5 flex items-center;
-
-    & .button__title {
-        @apply block text-lg leading-none xl:text-xl xl:leading-none not-italic -mt-0.5;
-    }
-
-    & .button__image {
-        @apply w-10 mr-2 float-left;
-    }
-}
-
-.button--two-line {
-    @apply text-left px-2.5 inline-grid auto-rows-auto justify-start;
-
-    & .button__title {
-        @apply block text-lg leading-none xl:text-xl xl:leading-none not-italic col-start-2 col-end-auto;
-    }
-
-    & .button__excerpt {
-        @apply text-sm leading-tight font-normal not-italic col-start-2 col-end-auto w-full;
-    }
-
-    & .button__image {
-        @apply w-10 col-start-1 row-span-2 mr-2;
+    &--large {
+        padding-block: 1rem;
     }
 }
 
@@ -37,30 +15,57 @@
 }
 
 .green-gradient-button {
-    @include buttons.green-button-base;
-
-    background-image: radial-gradient(200% 100% at 50% 100%, theme('colors.green.700') 25%, transparent 100%);
+    @include buttons.green-gradient-button-base;
 }
 
 .gold-button {
-    @include buttons.button-base;
-
-    @apply bg-gold text-green-800;
-
-    &:hover {
-        @apply bg-gold-200;
-    }
+    @include buttons.gold-button-base;
 }
 
 .gold-gradient-button {
     @include buttons.gold-gradient-button-base;
 }
 
-.button {
-    &--large {
-        @apply py-4;
+.button--two-line,
+.button--icon-one-line {
+    padding: 0.6rem 0.75rem;
+    text-align: left;
+    align-items: center;
+
+    & .button__title {
+        font-size: type.$text-lg;
+    }
+
+    & .button__excerpt {
+        font-size: type.$text-xs;
+        font-weight: normal;
+    }
+
+    & .button__image {
+        width: 2.5rem;
+        display: block;
+        grid-column: 1;
+        grid-row: 1;
+        margin-left: -0.1rem;
+        align-self: start;
+    }
+
+    &:has(img) {
+        grid-template-columns: fit-content(2.5rem) 1fr;
+        grid-template-rows: min-content min-content;
+        column-gap: 0.5rem;
+
+        & .button__title,
+        & .button__excerpt {
+            grid-column: 2;
+        }
+    }
+
+    &:has(.button__excerpt) .button__image {
+        grid-row: 1 / -1;
     }
 }
+
 
 .content a[class*="button"] {
     @apply no-underline cursor-pointer;

@@ -8,6 +8,14 @@ return [
 
     'ttl' => env('TTL', 600),
 
+    'ttls' => [
+        'profile' => env('CACHE_TTL_PROFILE', 86400),
+        'menus' => env('CACHE_TTL_MENUS', 86400),
+        'promos' => env('CACHE_TTL_PROMOS'),
+        'articles' => env('CACHE_TTL_ARTICLES'),
+        'calendar' => env('CACHE_TTL_CALENDAR'),
+    ],
+
     'stale_ttl' => env('CACHE_STALE_TTL', 604800),
 
 ];

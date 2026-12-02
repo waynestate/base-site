@@ -1,47 +1,56 @@
 @use './colors.scss' as colors;
+@use './type' as type;
 
-@mixin button-base {
-    background-color: colors.$gray-200;
-    color: colors.$green-800;
-    vertical-align: middle;
+@mixin button-base(
+    $color: colors.$green-800,
+    $background-color: colors.$gray-200,
+    $background-color-hover: colors.$gray-100,
+    $text-align: center,
+    $font-size: type.$text-xs
+) {
     margin-bottom: 0.5rem;
-    padding: 0.5rem 1rem;
+    padding: 0.5rem 0.75rem;
     border-radius: 0.25rem;
-    text-align: center;
-    font-size: 0.875rem;
     font-weight: 700;
     line-height: 1.25;
-    display: inline-block;
     transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
-
-    div {
-        display: inline;
-    }
+    display: grid;
+    text-align: $text-align;
+    font-size: $font-size;
+    color: $color;
+    background-color: $background-color;
 
     &:hover {
-        background-color: colors.$gray-100;
+        background-color: $background-color-hover;
     }
 }
 
 @mixin green-button-base {
-    @include button-base;
+    @include button-base(
+        $color: colors.$white,
+        $background-color: colors.$green,
+        $background-color-hover: colors.$green-600
+    );
+}
 
-    background-color: colors.$green;
-    color: colors.$white;
+@mixin green-gradient-button-base {
+    @include green-button-base;
 
-    &:hover {
-        background-color: colors.$green-600;
-    }
+    background-image: radial-gradient(200% 100% at 50% 100%, colors.$green-700, 25%, transparent 100%);
+}
+
+@mixin gold-button-base {
+    @include button-base(
+        $background-color: colors.$gold-300,
+        $background-color-hover: colors.$gold-200
+    );
 }
 
 @mixin gold-gradient-button-base {
-    @include button-base;
+    @include button-base(
+        $background-color: colors.$gold-200,
+        $background-color-hover: colors.$gold-100
+    );
 
-    background-color: colors.$gold-200;
-    color: colors.$green-800;
     background-image: radial-gradient(200% 100% at 50% 100%, colors.$gold-500, 50%, transparent 100%);
-
-    &:hover {
-        background-color: colors.$gold-100;
-    }
 }
