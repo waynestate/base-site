@@ -31,7 +31,7 @@ class ComponentButtonsController extends Controller
         $isLarge = $request->data['base']['page']['id'] === 114100200;
 
         $request->data['base']['page']['content']['main'] = '
-<p>This component serves as the buttons under the side menu and as button components on your page.</p>
+<p>An overview of available button styles.</p>
 ';
 
         // Default button
@@ -40,55 +40,15 @@ class ComponentButtonsController extends Controller
             'option' => 'Default',
         ]);
 
-        // Default two lines
-        $default[2] = app(Button::class)->create(1, true, [
-            'title' => 'Two-line button',
-            'option' => 'Default',
-            'excerpt' => 'Excerpt text here',
-        ]);
-
-        // Default icon
-        $default[3] = app(Button::class)->create(1, true, [
-            'title' => 'Icon button',
-            'option' => 'Default',
-            'link' => '#.pdf',
-            'filename_alt_text' => 'Example green icon',
-            'icon' => true,
-        ]);
-
-        // Green button
-        $green[1] = app(Button::class)->create(1, true, [
-            'title' => 'Green button',
-            'option' => 'Green',
-            'link' => '#.pdf',
-        ]);
-
-        // Green two lines
-        $green[2] = app(Button::class)->create(1, true, [
-            'title' => 'Two-line button',
-            'option' => 'Green',
-            'excerpt' => 'Excerpt text here',
-            'link' => '#.pdf',
-        ]);
-
-        // Green icon
-        $green[3] = app(Button::class)->create(1, true, [
-            'title' => 'Icon button',
-            'option' => 'Green',
-            'excerpt' => 'Excerpt text here',
-            'link' => '#.pdf',
-            'icon' => true,
-        ]);
-
         // Image
-        $image[1] = app(Button::class)->create(1, true, [
+        $image = app(Button::class)->create(3, true, [
             'title' => 'Image',
             'option' => 'Image',
             'relative_url' => "/styleguide/image/600x218?text=Primary+image+only",
         ]);
 
         // PDF
-        $image[2] = app(Button::class)->create(1, true, [
+        $pdf = app(Button::class)->create(3, true, [
             'title' => 'PDF',
             'option' => 'Image',
             'relative_url' => "/styleguide/image/600x218?text=Image+linking+to+a+pdf",
@@ -96,10 +56,27 @@ class ComponentButtonsController extends Controller
         ]);
 
         // SVG overlay
-        $image[3] = app(Button::class)->create(1, true, [
+        $svg = app(Button::class)->create(3, true, [
             'title' => 'SVG overlay on dark background',
             'option' => 'Image',
             'overlay' => true,
+        ]);
+
+        // Icon buttons
+        $icon = app(Button::class)->create(3, true, [
+            'title' => 'Icon button',
+            'option' => 'Green',
+            'excerpt' => 'Excerpt text here',
+            'link' => '#.pdf',
+            'icon' => true,
+        ]);
+
+        // Two-line button
+        $two_line = app(Button::class)->create(3, true, [
+            'title' => 'Two-line button',
+            'option' => 'Green',
+            'excerpt' => 'Excerpt text here',
+            'link' => '#.pdf',
         ]);
 
         // Use them as components
@@ -150,44 +127,97 @@ class ComponentButtonsController extends Controller
                     'filename' => 'accordion-styleguide',
                 ],
             ],
+            'button_row_0' => [
+                'data' => app(Button::class)->create(3, false, [
+                ]),
+                'component' => [
+                    'heading' => 'Default button row',
+                    'filename' => 'button-row',
+                    'columns' => 3
+                ],
+            ],
+            'button_row_98' => [
+                'data' => app(Button::class)->create(3, false, [
+                ]),
+                'component' => [
+                    'heading' => 'Large button row',
+                    'filename' => 'button-row',
+                    'columns' => 3,
+                    'buttonSize' => 'large'
+                ],
+            ],
             'button_row_1' => [
                 'data' => app(Button::class)->create(3, false, [
                     'option' => 'Green',
                 ]),
                 'component' => [
-                    'heading' => 'Button row',
+                    'heading' => 'Green button row',
                     'filename' => 'button-row',
                     'columns' => 3
                 ],
             ],
-            'button_column_1' => [
+            'button_row_99' => [
                 'data' => app(Button::class)->create(3, false, [
-                    'option' => 'Green',
+                    'option' => 'Green gradient',
                 ]),
                 'component' => [
-                    'heading' => 'Button column',
-                    'filename' => 'button-column',
+                    'heading' => 'Green gradient button row',
+                    'filename' => 'button-row',
+                    'columns' => 3
                 ],
             ],
-            'button_column_2' => [
-                'data' => $default,
+            'button_row_4' => [
+                'data' => $icon,
                 'component' => [
-                    'heading' => 'Default buttons',
-                    'filename' => 'button-column',
+                    'heading' => 'Icon buttons',
+                    'filename' => 'button-row',
                 ],
             ],
-            'button_column_3' => [
-                'data' => $green,
+            'button_row_5' => [
+                'data' => $two_line,
                 'component' => [
-                    'heading' => 'Green buttons',
-                    'filename' => 'button-column',
+                    'heading' => 'Two-line buttons',
+                    'filename' => 'button-row',
                 ],
             ],
-            'button_column_4' => [
+            'button_row_6' => [
                 'data' => $image,
                 'component' => [
                     'heading' => 'Image buttons',
-                    'filename' => 'button-column',
+                    'filename' => 'button-row',
+                ],
+            ],
+            'button_row_7' => [
+                'data' => $svg,
+                'component' => [
+                    'heading' => 'SVG buttons',
+                    'filename' => 'button-row',
+                ],
+            ],
+            'button_row_8' => [
+                'data' => $pdf,
+                'component' => [
+                    'heading' => 'PDF link buttons',
+                    'filename' => 'button-row',
+                ],
+            ],
+            'promo_row_1'  => [
+                'data' => [
+                    0 => [
+                    'title' => 'Mobile CTA buttons',
+                    'description' => '
+<h2>Mobile CTA buttons</h2>
+<p>By default, under menu the button(s) will be injected into the page after the first <code>.content</code> paragraph.</p>
+<p>To control where the buttons are added in the page, add the ID <code>mobile-cta-buttons</code> to any element and the buttons will be injected after that element.</p>
+<h3>Example</h3>
+<p id="mobile-cta-buttons">This is the element with the ID <code>mobile-cta-buttons</code>, the buttons will be injected after this element when the menu is collapsed.</p>
+                    ',
+                    ]
+                ],
+                'component' => [
+                    'heading' => 'Mobile CTA buttons',
+                    'headingClass' => 'hidden',
+                    'filename' => 'promo-row',
                 ],
             ],
         ];
@@ -206,6 +236,6 @@ class ComponentButtonsController extends Controller
         // Assign components globally
         $request->data['base']['components'] = $components;
 
-        return view('styleguide-component-buttons', merge($request->data, $components));
+        return view('childpage', merge($request->data, $components));
     }
 }

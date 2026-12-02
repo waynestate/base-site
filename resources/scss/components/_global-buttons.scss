@@ -4,10 +4,6 @@
 
 .button {
     @include buttons.button-base;
-
-    &--large {
-        padding-block: 1rem;
-    }
 }
 
 .green-button {
@@ -64,6 +60,10 @@
     &:has(.button__excerpt) .button__image {
         grid-row: 1 / -1;
     }
+}
+
+.button--large {
+    padding-block: 1rem;
 }
 
 
