@@ -4,6 +4,66 @@
 
 .button {
     @include buttons.button-base;
+
+    &:has(img),
+    &:has(.button__excerpt) {
+        text-align: left;
+
+        & .button__title {
+            font-size: type.$text-lg;
+        }
+
+        & .button__excerpt {
+            font-size: type.$text-xs;
+            font-weight: normal;
+        }
+
+        & .button__image {
+            width: 2.5rem;
+            display: block;
+            grid-column: 1;
+            grid-row: 1;
+            margin-left: -0.1rem;
+            align-self: start;
+        }
+    }
+
+    &:has(img) {
+        grid-template-columns: fit-content(2.5rem) 1fr;
+        grid-template-rows: min-content min-content;
+        column-gap: 0.5rem;
+
+        & .button__title,
+        & .button__excerpt {
+            grid-column: 2;
+        }
+    }
+
+    &:has(.button__excerpt) .button__image {
+        grid-row: 1 / -1;
+    }
+
+    &--green {
+        @include buttons.green-button-base;
+    }
+
+    &--green-gradient {
+        @include buttons.green-gradient-button-base;
+    }
+
+    &--gold {
+        @include buttons.gold-button-base;
+    }
+
+    &--gold-gradient {
+        @include buttons.gold-gradient-button-base;
+    }
+
+    &--large {
+        padding-block: 1rem;
+        font-size: type.$text-base;
+
+    }
 }
 
 .green-button {
@@ -21,51 +81,6 @@
 .gold-gradient-button {
     @include buttons.gold-gradient-button-base;
 }
-
-.button--two-line,
-.button--icon-one-line {
-    padding: 0.6rem 0.75rem;
-    text-align: left;
-    align-items: center;
-
-    & .button__title {
-        font-size: type.$text-lg;
-    }
-
-    & .button__excerpt {
-        font-size: type.$text-xs;
-        font-weight: normal;
-    }
-
-    & .button__image {
-        width: 2.5rem;
-        display: block;
-        grid-column: 1;
-        grid-row: 1;
-        margin-left: -0.1rem;
-        align-self: start;
-    }
-
-    &:has(img) {
-        grid-template-columns: fit-content(2.5rem) 1fr;
-        grid-template-rows: min-content min-content;
-        column-gap: 0.5rem;
-
-        & .button__title,
-        & .button__excerpt {
-            grid-column: 2;
-        }
-    }
-
-    &:has(.button__excerpt) .button__image {
-        grid-row: 1 / -1;
-    }
-}
-
-.button--large {
-    padding-block: 1rem;
-}
-
 
 .content a[class*="button"] {
     @apply no-underline cursor-pointer;

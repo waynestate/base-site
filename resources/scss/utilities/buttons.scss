@@ -2,11 +2,11 @@
 @use './type' as type;
 
 @mixin button-base(
-    $color: colors.$green-800,
+    $color: colors.$green-700,
     $background-color: colors.$gray-200,
     $background-color-hover: colors.$gray-100,
     $text-align: center,
-    $font-size: type.$text-xs
+    $font-size: type.$text-sm
 ) {
     margin-bottom: 0.5rem;
     padding: 0.7rem 1rem;
@@ -19,6 +19,7 @@
     font-size: $font-size;
     color: $color;
     background-color: $background-color;
+    align-items: center;
 
     &:hover {
         background-color: $background-color-hover;
