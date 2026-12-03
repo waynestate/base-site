@@ -14,7 +14,7 @@ class ComponentButtons extends Page
         return app(PageFactory::class)->create(1, true, [
             'page' => [
                 'controller' => 'ComponentButtonsController',
-                'title' => 'Button set',
+                'title' => 'Buttons',
                 'id' => 114100100,
                 'content' => [
                     'main' => '',

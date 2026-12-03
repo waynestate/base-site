@@ -9,12 +9,12 @@
     $font-size: type.$text-xs
 ) {
     margin-bottom: 0.5rem;
-    padding: 0.5rem 0.75rem;
+    padding: 0.7rem 1rem;
     border-radius: 0.25rem;
     font-weight: 700;
     line-height: 1.25;
     transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
-    display: grid;
+    display: inline-grid;
     text-align: $text-align;
     font-size: $font-size;
     color: $color;
