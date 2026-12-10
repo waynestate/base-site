@@ -599,32 +599,34 @@ final class DataTest extends TestCase
     }
 
     #[Test]
-    public function site_css_and_site_js_should_return_path_when_in_manifest(): void
+    public function site_css_and_site_js_should_return_entry_when_in_manifest(): void
     {
-        config(['app.name' => '404']);
+        $manifest = [
+            'resources/scss/nursing/main.scss' => ['file' => 'assets/main-CCCC.css'],
+            'resources/js/nursing/main.js' => ['file' => 'assets/main-DDDD.js'],
+        ];
 
-        $request = Request::create('styleguide');
-
-        app(Data::class)->handle($request, function ($request) {
-            $this->assertEquals('_resources/css/404.css', $request->data['base']['site_css']);
-            $this->assertNull($request->data['base']['site_js']);
-        });
+        $this->assertEquals('resources/scss/nursing/main.scss', app(Data::class)->getSiteCss('nursing', $manifest));
+        $this->assertEquals('resources/js/nursing/main.js', app(Data::class)->getSiteJs('nursing', $manifest));
     }
 
     #[Test]
-    public function get_mix_manifest_returns_empty_array_when_file_does_not_exist(): void
+    public function site_css_should_be_null_when_only_site_js_is_in_manifest(): void
     {
-        $manifest = app(Data::class)->getMixManifest('nonexistent-mix-manifest.json');
+        $manifest = [
+            'resources/js/nursing/main.js' => ['file' => 'assets/main-DDDD.js'],
+        ];
+
+        $this->assertNull(app(Data::class)->getSiteCss('nursing', $manifest));
+        $this->assertEquals('resources/js/nursing/main.js', app(Data::class)->getSiteJs('nursing', $manifest));
+    }
+
+    #[Test]
+    public function get_vite_manifest_returns_empty_array_when_file_does_not_exist(): void
+    {
+        $manifest = app(Data::class)->getViteManifest('nonexistent-manifest.json');
 
         $this->assertSame([], $manifest);
-    }
-
-    #[Test]
-    public function get_site_js_returns_path_when_in_manifest(): void
-    {
-        $js = app(Data::class)->getSiteJs('main');
-
-        $this->assertEquals('_resources/js/main.js', $js);
     }
 
     #[Test]
@@ -640,12 +642,12 @@ final class DataTest extends TestCase
     public function get_available_styleguide_sites_extracts_and_sorts_valid_sites_from_manifest(): void
     {
         $manifest = [
-            '/_resources/css/main.css' => '/_resources/css/main.css',
-            '/_resources/css/404.css' => '/_resources/css/404.css',
-            '/_resources/css/nursing.css' => '/_resources/css/nursing.css',
-            '/_resources/js/nursing.js' => '/_resources/js/nursing.js',
-            '/_resources/css/icons-column.css' => '/_resources/css/icons-column.css',
-            '/_resources/images/background.svg' => '/_resources/images/background.svg',
+            'resources/scss/main.scss' => ['file' => 'assets/main-AAAA.css'],
+            'resources/js/main.js' => ['file' => 'assets/main-BBBB.js'],
+            'resources/scss/nursing/main.scss' => ['file' => 'assets/main-CCCC.css'],
+            'resources/js/nursing/main.js' => ['file' => 'assets/main-DDDD.js'],
+            'resources/scss/icons-column/main.scss' => ['file' => 'assets/main-EEEE.css'],
+            'resources/images/background.svg' => ['file' => 'assets/background-FFFF.svg'],
         ];
 
         $sites = app(Data::class)->getAvailableStyleguideSites($manifest);
