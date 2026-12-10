@@ -45,20 +45,24 @@ class EventRepository implements EventRepositoryContract
             'end_date' => date('Y-m-d', strtotime('+6 month')),
         ];
 
-        // Cache the raw list only — grouping and expiry filtering must run on every
-        // call (fresh or stale), not just when the API is actually reached.
-        $events_listing = $this->rememberWithFallback($params['method'].md5(serialize($params)), $this->cacheTtl('calendar'), function () use ($params) {
-            $this->wsuApi->nextRequestProduction();
+        if (using_local_content()) {
+            $events_listing = array_slice(app(\App\Services\ContentStore::class)->getEvents($site_id, 'listing'), 0, $limit);
+        } else {
+            // Cache the raw list only — grouping and expiry filtering must run on every
+            // call (fresh or stale), not just when the API is actually reached.
+            $events_listing = $this->rememberWithFallback($params['method'].md5(serialize($params)), $this->cacheTtl('calendar'), function () use ($params) {
+                $this->wsuApi->nextRequestProduction();
 
-            $response = $this->wsuApi->sendRequest($params['method'], $params);
+                $response = $this->wsuApi->sendRequest($params['method'], $params);
 
-            // Treat API errors as a failure so they fall back to the last good copy instead of being cached as "no events"
-            if (!is_array($response) || array_key_exists('error', $response)) {
-                return null;
-            }
+                // Treat API errors as a failure so they fall back to the last good copy instead of being cached as "no events"
+                if (!is_array($response) || array_key_exists('error', $response)) {
+                    return null;
+                }
 
-            return !empty($response['events']) ? $response['events'] : [];
-        });
+                return !empty($response['events']) ? $response['events'] : [];
+            });
+        }
 
         $events['events'] = collect($this->filterExpiredItems($events_listing, ['date']))
             ->groupBy('date')
@@ -79,21 +83,25 @@ class EventRepository implements EventRepositoryContract
             'end_date' => date('Y-m-d', strtotime('+6 month')),
         ];
 
-        // Cache the raw list only — the image-fallback map, expiry filter, and
-        // limit must run on every call (fresh or stale), not just when the API
-        // is actually reached.
-        $events_listing = $this->rememberWithFallback($params['method'].md5(serialize($params)), $this->cacheTtl('calendar'), function () use ($params) {
-            $this->wsuApi->nextRequestProduction();
+        if (using_local_content()) {
+            $events_listing = app(\App\Services\ContentStore::class)->getEvents($site_id, 'fulllisting');
+        } else {
+            // Cache the raw list only — the image-fallback map, expiry filter, and
+            // limit must run on every call (fresh or stale), not just when the API
+            // is actually reached.
+            $events_listing = $this->rememberWithFallback($params['method'].md5(serialize($params)), $this->cacheTtl('calendar'), function () use ($params) {
+                $this->wsuApi->nextRequestProduction();
 
-            $response = $this->wsuApi->sendRequest($params['method'], $params);
+                $response = $this->wsuApi->sendRequest($params['method'], $params);
 
-            // Treat API errors as a failure so they fall back to the last good copy instead of being cached as "no events"
-            if (!is_array($response) || array_key_exists('error', $response)) {
-                return null;
-            }
+                // Treat API errors as a failure so they fall back to the last good copy instead of being cached as "no events"
+                if (!is_array($response) || array_key_exists('error', $response)) {
+                    return null;
+                }
 
-            return !empty($response['events']) ? $response['events'] : [];
-        });
+                return !empty($response['events']) ? $response['events'] : [];
+            });
+        }
 
         $events['events'] = collect($this->filterExpiredItems($events_listing, ['end_date', 'repeat_end_date'], false))
             ->map(function ($event) {

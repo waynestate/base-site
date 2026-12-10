@@ -17,7 +17,9 @@ class Data
      */
     public function handle(Request $request, Closure $next): ?Response
     {
-        if (using_styleguide()) {
+        if (using_local_content()) {
+            $this->prefix = 'App';
+        } elseif (using_styleguide()) {
             $this->prefix = 'Styleguide';
 
             if (is_numeric($request->query('seed'))) {
@@ -35,6 +37,11 @@ class Data
 
         if (str_contains($data['parameters']['path'], '.')) {
             return abort(404);
+        }
+
+        // Fast 404 validation on dynamic routes before loading page, menus, or promos
+        if (using_local_content()) {
+            $this->validateDynamicRoute($request, $data['parameters']);
         }
 
 
@@ -80,6 +87,14 @@ class Data
 
         // Merge server and page data so global repositories can use them
         $request->data = merge($data, $page);
+
+        // Fast 404 validation for profile routes once site_id is known, before loading menus/promos
+        if (using_local_content() && ! empty($data['parameters']['accessid'])) {
+            $profileSiteId = (int) ($page['data']['profile_site_id'] ?? config('base.profile.site_id') ?? $page['site']['id'] ?? 0);
+            if ($profileSiteId > 0 && app(\App\Services\ContentStore::class)->findProfile($profileSiteId, (string) $data['parameters']['accessid']) === null) {
+                return abort(404);
+            }
+        }
 
         // Get the site layout and merge
         $layoutName = config('base.layout', 'main');
@@ -291,6 +306,27 @@ class Data
         $decoded = json_decode($cleaned, true);
 
         return is_array($decoded) ? $decoded : [];
+    }
+
+    /**
+     * Validate dynamic promo/news route IDs against the local store before loading global layout data.
+     */
+    protected function validateDynamicRoute(Request $request, array $parameters): void
+    {
+        $action = $request->route()?->getActionName() ?? '';
+        $store = app(\App\Services\ContentStore::class);
+
+        if (str_contains($action, 'PromoController@show') && ! empty($parameters['id'])) {
+            if ($store->findActivePromotion((int) $parameters['id']) === null) {
+                abort(404);
+            }
+        }
+
+        if (str_contains($action, 'ArticleController@show') && ! empty($parameters['id']) && ! $request->query('preview')) {
+            if ($store->findArticle((int) $parameters['id']) === null) {
+                abort(404);
+            }
+        }
     }
 
     /**

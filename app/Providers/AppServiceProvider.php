@@ -6,11 +6,15 @@ use App;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\ServiceProvider;
+use App\Services\ApiCallCounter;
 use App\Support\FakerFactory;
+use App\Support\TrackedConnector;
+use App\Support\TrackedNews;
 use Faker\Factory;
 use Faker\Generator;
 use URL;
 use Waynestate\Api\Connector;
+use Waynestate\Api\News;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -84,13 +88,20 @@ class AppServiceProvider extends ServiceProvider
             return fake();
         });
 
-        // WSU API
-        $this->app->bind('Waynestate\Api\Connector', function () {
-            $api = new Connector(
-                config('base.wsu_api_key')
-            );
+        // API call counter (powers X-Base-Api-Calls verification header)
+        $this->app->singleton(ApiCallCounter::class);
 
-            return $api;
+        // WSU API
+        $this->app->bind(Connector::class, function ($app) {
+            return new TrackedConnector(
+                config('base.wsu_api_key'),
+                $app->make(ApiCallCounter::class)
+            );
+        });
+
+        // News API
+        $this->app->bind(News::class, function ($app) {
+            return new TrackedNews($app->make(ApiCallCounter::class));
         });
 
         // Bind all repositories following the filename convention
@@ -99,7 +110,14 @@ class AppServiceProvider extends ServiceProvider
                 return in_array(basename($filename), ['RequestDataRepositoryContract.php']);
             })
             ->each(function ($filename) {
-                $this->app->bind('Contracts\Repositories\\'.basename($filename, '.php'), $this->getPrefix().'\Repositories\\'.basename(str_replace('Contract', '', $filename), '.php'));
+                $contract = 'Contracts\Repositories\\'.basename($filename, '.php');
+                $repoClass = basename(str_replace('Contract', '', $filename), '.php');
+
+                $this->app->bind($contract, function ($app) use ($repoClass) {
+                    $prefix = using_local_content() ? 'App' : $this->getPrefix();
+
+                    return $app->make($prefix.'\Repositories\\'.$repoClass);
+                });
             });
     }
 

@@ -36,6 +36,15 @@ class ArticleRepository implements ArticleRepositoryContract
             return ['articles' => []];
         }
 
+        if (using_local_content()) {
+            $appIds = (array) $application_ids;
+            $topicIds = (array) $topics;
+
+            return [
+                'articles' => app(\App\Services\ContentStore::class)->getArticles($appIds, (int) $limit, (int) ($page ?: 1), $topicIds),
+            ];
+        }
+
         $params = [
             'perPage' => $limit,
             'page' => $page,
@@ -82,6 +91,15 @@ class ArticleRepository implements ArticleRepositoryContract
             }
 
             return $article;
+        }
+
+        if (using_local_content()) {
+            $appIds = (array) $application_ids;
+            $found = app(\App\Services\ContentStore::class)->findArticle((int) $id, $appIds);
+
+            return [
+                'article' => $found !== null ? ['data' => $found] : [],
+            ];
         }
 
         // Set by reference inside the closure, which PHPStan can't see

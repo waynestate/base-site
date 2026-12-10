@@ -87,6 +87,19 @@ function using_styleguide()
 }
 
 /**
+ * Determine whether the request should read from the local synced content store.
+ */
+function using_local_content(): bool
+{
+    $uri = (string) ($_SERVER['REQUEST_URI'] ?? '');
+    if (str_starts_with($uri, '/styleguide')) {
+        return false;
+    }
+
+    return config('content.source') === 'local';
+}
+
+/**
  * Recursively merge two arrays, with values from array2 replacing values from array1.
  * Indexed arrays are completely replaced, while associative arrays are merged recursively.
  *

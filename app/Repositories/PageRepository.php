@@ -19,6 +19,16 @@ class PageRepository implements PageRepositoryContract, RequestDataRepositoryCon
         // Set the path
         $path = ! empty($data['parameters']['path']) ? $data['parameters']['path'] : '/';
 
+        if (using_local_content()) {
+            $page = app(\App\Services\ContentStore::class)->findPageByPath($path);
+
+            if ($page !== null) {
+                return $page;
+            }
+
+            return abort(404);
+        }
+
         // Get the filename
         $filename = $this->getFilename($path);
 

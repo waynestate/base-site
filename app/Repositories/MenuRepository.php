@@ -151,9 +151,21 @@ class MenuRepository implements RequestDataRepositoryContract, MenuRepositoryCon
      */
     public function getAllMenus($site_id, $parent_id = null, $page_menu_id = null)
     {
+        $resolved_site_id = !empty($parent_id) ? $parent_id : $site_id;
+
+        if (using_local_content()) {
+            $menus = app(\App\Services\ContentStore::class)->getMenus((int) $resolved_site_id);
+
+            if ($page_menu_id !== null && empty($menus[$page_menu_id])) {
+                $menus[$page_menu_id] = [];
+            }
+
+            return $menus;
+        }
+
         $params = [
             'method' => 'cms.menuitems.listing',
-            'site_id' => !empty($parent_id) ? $parent_id : $site_id,
+            'site_id' => $resolved_site_id,
             'include_subsites' => true,
         ];
 

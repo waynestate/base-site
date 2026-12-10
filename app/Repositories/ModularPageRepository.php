@@ -186,9 +186,15 @@ class ModularPageRepository implements ModularPageRepositoryContract
             'is_active' => '1',
         ];
 
-        $promos = $this->rememberWithFallback($params['method'] . md5(serialize($params)), $this->cacheTtl('promos'), function () use ($params) {
-            return $this->wsuApi->sendRequest($params['method'], $params);
-        });
+        if (using_local_content()) {
+            $promos = [
+                'promotions' => app(\App\Services\ContentStore::class)->getPromotionsByGroupIds(array_keys($components['group_reference'])),
+            ];
+        } else {
+            $promos = $this->rememberWithFallback($params['method'] . md5(serialize($params)), $this->cacheTtl('promos'), function () use ($params) {
+                return $this->wsuApi->sendRequest($params['method'], $params);
+            });
+        }
 
         if (!empty($promos['promotions'])) {
             $promos['promotions'] = $this->filterExpiredItems($promos['promotions'], ['end_date', 'display_end_date']);

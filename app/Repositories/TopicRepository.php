@@ -36,14 +36,19 @@ class TopicRepository implements TopicRepositoryContract
             'method' => 'topics',
         ];
 
-        // Cache the raw response only, and let failures reach rememberWithFallback (don't catch them in here) so it falls back to the last good copy instead of caching no topics
-        // The key changed from newsroom-topics when the URLs moved out of the cache, so old copies that already have "All topics" aren't used
-        $topics['topics'] = $this->rememberWithFallback('articles.newsroom-topics-raw'.md5(serialize($params)), $this->cacheTtl('articles'), function () use ($params) {
-            return $this->newsApi->request($params['method'], $params);
-        }, [], function ($value) {
-            // The news API returns false instead of throwing for some failures
-            return is_array($value);
-        });
+        if (using_local_content()) {
+            $appIds = is_array($application_ids) ? $application_ids : [$application_ids];
+            $topics['topics'] = ['data' => app(\App\Services\ContentStore::class)->getTopics($appIds)];
+        } else {
+            // Cache the raw response only, and let failures reach rememberWithFallback (don't catch them in here) so it falls back to the last good copy instead of caching no topics
+            // The key changed from newsroom-topics when the URLs moved out of the cache, so old copies that already have "All topics" aren't used
+            $topics['topics'] = $this->rememberWithFallback('articles.newsroom-topics-raw'.md5(serialize($params)), $this->cacheTtl('articles'), function () use ($params) {
+                return $this->newsApi->request($params['method'], $params);
+            }, [], function ($value) {
+                // The news API returns false instead of throwing for some failures
+                return is_array($value);
+            });
+        }
 
         // Build the URLs on every request so they use the current subsite folder
         if (! empty($topics['topics']['data'])) {
@@ -69,6 +74,14 @@ class TopicRepository implements TopicRepositoryContract
      */
     public function find(string $slug): array
     {
+        if (using_local_content()) {
+            $found = app(\App\Services\ContentStore::class)->findTopicBySlug($slug);
+
+            return [
+                'topic' => $found !== null ? ['data' => $found] : [],
+            ];
+        }
+
         $params = [
             'method' => 'topic/'.$slug,
         ];

@@ -27,3 +27,5 @@ cs_fixer_tmp*
 /tools
 .yarn/
 AGENTS.md
+/database/*.sqlite
+/public/sitemap.xml

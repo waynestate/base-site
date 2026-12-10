@@ -51,11 +51,16 @@ class ProfileRepository implements ProfileRepositoryContract
             'groups' => !empty($selected_group) ? $this->expandParentGroups($site_id, $selected_group) : $selected_group,
         ];
 
-        $profile_listing = $this->rememberWithFallback($params['method'].md5(serialize($params)), $this->cacheTtl('profile'), function () use ($params) {
-            $this->wsuApi->nextRequestProduction();
+        if (using_local_content()) {
+            $expanded = !empty($selected_group) ? $this->splitGroupIds($this->expandParentGroups($site_id, $selected_group)) : null;
+            $profile_listing = app(\App\Services\ContentStore::class)->getProfiles($site_id, $expanded);
+        } else {
+            $profile_listing = $this->rememberWithFallback($params['method'].md5(serialize($params)), $this->cacheTtl('profile'), function () use ($params) {
+                $this->wsuApi->nextRequestProduction();
 
-            return $this->wsuApi->sendRequest($params['method'], $params);
-        });
+                return $this->wsuApi->sendRequest($params['method'], $params);
+            });
+        }
 
         // Build the link
         if (empty($profile_listing['error'])) {
@@ -239,6 +244,10 @@ class ProfileRepository implements ProfileRepositoryContract
      */
     protected function getGroupsListing(int $site_id): array
     {
+        if (using_local_content()) {
+            return app(\App\Services\ContentStore::class)->getProfileGroups($site_id);
+        }
+
         $params = [
             'method' => 'profile.groups.listing',
             'site_id' => $site_id,
@@ -300,14 +309,25 @@ class ProfileRepository implements ProfileRepositoryContract
             'include_courses' => 'true',
         ];
 
-        $profiles = $this->rememberWithFallback($params['method'].md5(serialize($params)), $this->cacheTtl('profile'), function () use ($params) {
-            $this->wsuApi->nextRequestProduction();
+        if (using_local_content()) {
+            $stored = app(\App\Services\ContentStore::class)->findProfile($site_id, $accessid);
+            if ($stored === null) {
+                return ['profile' => []];
+            }
+            $profiles = [
+                'profiles' => [$site_id => $stored],
+                'courses' => $stored['courses'] ?? [],
+            ];
+        } else {
+            $profiles = $this->rememberWithFallback($params['method'].md5(serialize($params)), $this->cacheTtl('profile'), function () use ($params) {
+                $this->wsuApi->nextRequestProduction();
 
-            return $this->wsuApi->sendRequest($params['method'], $params);
-        }, null, function ($value) {
-            // "No user profile" (101) is the API answering that the profile doesn't exist, so cache it like a good response
-            return !array_key_exists('error', (array)$value) || (int) ($value['error']['code'] ?? 0) === 101;
-        });
+                return $this->wsuApi->sendRequest($params['method'], $params);
+            }, null, function ($value) {
+                // "No user profile" (101) is the API answering that the profile doesn't exist, so cache it like a good response
+                return !array_key_exists('error', (array)$value) || (int) ($value['error']['code'] ?? 0) === 101;
+            });
+        }
 
         // No fresh or stale response means the API failed, which isn't the same as a missing profile
         if ($profiles === null) {
@@ -353,6 +373,10 @@ class ProfileRepository implements ProfileRepositoryContract
      */
     public function getNewsArticles($accessid, $limit = 10)
     {
+        if (using_local_content()) {
+            return app(\App\Services\ContentStore::class)->getFacultyArticles((string) $accessid, (int) $limit);
+        }
+
         $params = [
             'perPage' =>  $limit,
             'method' => 'articles/faculty/'.$accessid,
