@@ -54,6 +54,15 @@ class PromoRepository implements RequestDataRepositoryContract, PromoRepositoryC
      */
     public function getPromoView($id)
     {
+        if (using_local_content()) {
+            $item = app(\App\Services\ContentStore::class)->findActivePromotion((int) $id) ?? [];
+
+            return [
+                'promotion' => $item,
+                'promo' => $item,
+            ];
+        }
+
         $params = [
             'method' => 'cms.promotions.info',
             'promo_item_id' => $id,
@@ -141,9 +150,15 @@ class PromoRepository implements RequestDataRepositoryContract, PromoRepositoryC
             'is_active' => '1',
         ];
 
-        $promos = $this->rememberWithFallback($params['method'].md5(serialize($params)), $this->cacheTtl('promos'), function () use ($params) {
-            return $this->wsuApi->sendRequest($params['method'], $params);
-        });
+        if (using_local_content()) {
+            $promos = [
+                'promotions' => app(\App\Services\ContentStore::class)->getPromotionsByGroupIds(array_keys($group_reference)),
+            ];
+        } else {
+            $promos = $this->rememberWithFallback($params['method'].md5(serialize($params)), $this->cacheTtl('promos'), function () use ($params) {
+                return $this->wsuApi->sendRequest($params['method'], $params);
+            });
+        }
 
         if (!empty($promos['promotions'])) {
             $promos['promotions'] = $this->filterExpiredItems($promos['promotions'], ['end_date', 'display_end_date']);

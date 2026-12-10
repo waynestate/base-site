@@ -26,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(\Illuminate\Foundation\Http\Middleware\CheckForMaintenanceMode::class);
 
         $middleware->web([
+            \App\Http\Middleware\ContentDebugHeaders::class,
             \Illuminate\Routing\Middleware\ThrottleRequests::class.':60,1',
             \App\Http\Middleware\Data::class,
             \App\Http\Middleware\Formy::class,
