@@ -12,12 +12,10 @@ Starter repository for creating a new website. Live demo can be found at https:/
 
 * Backend built on [Laravel](https://laravel.com/)
 * Frontend built on [Tailwind](https://tailwindcss.com/)
-* Module bundling using [Webpack](https://webpack.github.io/)
-* Fluent webpack API using [Laravel Mix](https://laravel.com/docs/5.6/mix)
+* Module bundling using [Vite](https://vitejs.dev/)
 * Zero downtime deployment using [Envoy](https://laravel.com/docs/5.6/envoy)
 * Configure multiple enviorments using [PHPDotenv](https://github.com/vlucas/phpdotenv)
 * SCSS support
-* Automatically inject JS/CSS while developing using [BrowserSync](https://browsersync.io/)
 * [100% test code coverage](https://base.wayne.edu/coverages)
 * [Public API documentation](https://base.wayne.edu/api)
 * Commit hook that require the following to pass:
@@ -46,7 +44,17 @@ Starter repository for creating a new website. Live demo can be found at https:/
 1. run `make install`
 1. run `make build`
 1. run `make watch`
-1. open https://domain.local:3000/ (for BrowserSync)
+1. open https://domain.local/
+
+## Building assets
+
+Assets are built with [Vite](https://vitejs.dev/) (`vite.config.mjs`) into `public/_resources/`, and the layout loads them with `@vite()`.
+
+* `make build`: development build
+* `make buildproduction`: production build
+* `make watch`: polling rebuild (works on Docker volumes) when SCSS, JS, Blade, factories or `tailwind.config.js` change. There is no dev server or hot reload.
+
+Each build first runs `scripts/prepare-assets.mjs`, which generates the header/footer/error Blade files, links `public/_static` and, outside production builds, installs the git hook.
 
 ## Deployment
 
@@ -129,18 +137,17 @@ Email web@wayne.edu with your request.
 
 Base supports additive site-specific CSS and JavaScript bundles based on the site domain configured via `APP_NAME` in `.env`.
 
-All site assets are compiled up front during the build process (`make build` or `make buildproduction`) so a single codebase or build artifact can be deployed across multiple sites without rebuilding assets per site. At runtime, the site's matching CSS and JS files are automatically loaded additively in the layout after `main.css` and `main.js`.
+All site assets are compiled up front during the build process (`make build` or `make buildproduction`) so a single codebase or build artifact can be deployed across multiple sites without rebuilding assets per site. At runtime, the site's matching CSS and JS entries are automatically loaded additively in the layout's `@vite()` call, after `main.scss` and `main.js`.
 
 1. Create the entrypoint file(s) for your site under `resources/scss/{site}/main.scss` and/or `resources/js/{site}/main.js` (where `{site}` matches the domain in `APP_NAME`):
-    * `resources/scss/{site}/main.scss` compiles to `public/_resources/css/{site}.css`
-    * `resources/js/{site}/main.js` compiles to `public/_resources/js/{site}.js`
+    * Each `main.scss` / `main.js` under a `{site}` folder is added as its own Vite entry and compiled to a hashed file in `public/_resources/`, listed in `public/_resources/manifest.json`
 1. Run `make build` (dev) or `make buildproduction` (prod) to compile assets into `public/_resources/`.
 1. Set `APP_NAME={site}` in the site's `.env` file (e.g., `APP_NAME=nursing`).
-1. The site's additive stylesheet and script will automatically be included in the `<head>` and `<body>` of the layout. Sites can include CSS only, JS only, or both.
+1. The site's additive stylesheet and script will automatically be included in the `<head>` of the layout. Sites can include CSS only, JS only, or both.
 
 ### Previewing site styles in the styleguide
 
-When developing on the `base` domain (`APP_NAME=base`), a sticky bottom toolbar appears in the styleguide whenever custom site overrides exist in `public/mix-manifest.json`. You can preview any site theme across the styleguide by selecting it from the dropdown or passing `?app={site}` in the URL (e.g. `/styleguide?app=nursing`). The selection is saved in `localStorage` and a cookie to persist across page navigations.
+When developing on the `base` domain (`APP_NAME=base`), a sticky bottom toolbar appears in the styleguide whenever custom site entries exist in `public/_resources/manifest.json`. You can preview any site theme across the styleguide by selecting it from the dropdown or passing `?app={site}` in the URL (e.g. `/styleguide?app=nursing`). The selection is saved in `localStorage` and a cookie to persist across page navigations.
 
 
 ## Pages

@@ -20,7 +20,6 @@ cs_fixer_tmp*
 .php_cs.cache
 .phpunit.cache
 .php-cs-fixer.cache
-/public/mix-manifest.json
 /*.diff
 /.phpunit.cache
 .env.backup

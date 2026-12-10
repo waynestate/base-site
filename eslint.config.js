@@ -17,7 +17,7 @@ module.exports = [
                 require: 'readonly',
                 module: 'readonly',
                 exports: 'readonly',
-                // Node.js globals (for webpack config files)
+                // Node.js globals (for build config files)
                 process: 'readonly',
                 __dirname: 'readonly',
                 __filename: 'readonly',
