@@ -125,12 +125,12 @@ code,
     background: colors.$gray-50;
     color: colors.$gray-800;
 	font-size: type.$text-xs;
-	font-family: monospace, monospace;
+	font-family: monospace;
     letter-spacing: 0.02rem;
 	white-space: pre;
 	word-spacing: normal;
 	word-break: normal;
-	word-wrap: normal;
+	overflow-wrap: normal;
     margin: 0 0.05rem -0.4rem;
 	padding: 0 0.35rem;
     border: 1px solid colors.$gray-200;

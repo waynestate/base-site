@@ -4,7 +4,7 @@
 $green-gradient-btn-bg: radial-gradient(200% 100% at 50% 100%, colors.$green-700, 25%, transparent 100%);
 $gold-gradient-btn-bg: radial-gradient(200% 100% at 50% 100%, colors.$gold-500, 50%, transparent 100%);
 
-@mixin button-base (
+@mixin button-base(
     $color: colors.$green-700,
     $background-color: colors.$gray-200,
     $background-color-hover: colors.$gray-100,

@@ -89,10 +89,6 @@
     }
 
     &--gold {
-        // extra styles we don't need
-        //@include buttons.gold-button-base;
-
-        // only the modifiers 
         background-color: colors.$gold-300;
 
         &:hover {
