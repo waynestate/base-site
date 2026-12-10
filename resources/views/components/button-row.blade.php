@@ -21,7 +21,7 @@
             @elseif(!empty($button['option']) && $button['option'] != 'Default')
                 @include('components.buttons.default', ['button' => $button, 'class' => $widthClass.' text-lg '.\Illuminate\Support\Str::slug($button['option']).'-button'.$sizeClass])
             @else
-                @include('components.buttons.default', ['button' => $button, 'class' => $widthClass.' text-lg'.$sizeClass])
+                @include('components.buttons.default', ['button' => $button, 'class' => $widthClass.' text-lg '.$sizeClass])
             @endif
         </li>
     @endforeach

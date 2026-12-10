@@ -3,8 +3,11 @@
 @use '../utilities/type' as type;
 
 .button {
-    @include buttons.button-base;
+    @include buttons.button-base(
+        $text-align: center
+    );
 
+    /* Supports .button--icon-one-line, .button--two-line */
     &:has(img),
     &:has(.button__excerpt) {
         text-align: left;
@@ -28,6 +31,7 @@
         }
     }
 
+    /* Supports .button--icon-one-line */
     &:has(img) {
         grid-template-columns: fit-content(2.5rem) 1fr;
         grid-template-rows: min-content min-content;
@@ -39,39 +43,41 @@
         }
     }
 
+    /* Supports .button--two-line */
     &:has(.button__excerpt) .button__image {
         grid-row: 1 / -1;
     }
 
     &--green {
-        @include buttons.green-button-base;
+        @extend %green-button-base;
     }
 
     &--green-gradient {
-        @include buttons.green-gradient-button-base;
+        @extend %green-button-base;
+
+        background-image: buttons.$green-gradient-btn-bg;
     }
 
     &--gold {
-        @include buttons.gold-button-base;
+        @extend %gold-button-base;
     }
 
     &--gold-gradient {
-        @include buttons.gold-gradient-button-base;
-    }
+        @extend %gold-button-base;
 
-    &--large {
-        padding-block: 1rem;
-        font-size: type.$text-base;
-
+        background-image: buttons.$gold-gradient-btn-bg;
     }
 }
 
+/* CMS buttons */
 .green-button {
     @include buttons.green-button-base;
 }
 
 .green-gradient-button {
     @include buttons.green-gradient-button-base;
+
+    background-image: buttons.$green-gradient-btn-bg;
 }
 
 .gold-button {
@@ -80,6 +86,20 @@
 
 .gold-gradient-button {
     @include buttons.gold-gradient-button-base;
+
+    background-image: buttons.$gold-gradient-btn-bg;
+}
+
+/* Favoring explicity */ 
+.button,
+.green-button,
+.green-gradient-button,
+.gold-button,
+.gold-gradient-button {
+    &--large {
+        padding-block: 1rem;
+        font-size: type.$text-base;
+    }
 }
 
 .content a[class*="button"] {
