@@ -5,36 +5,42 @@
 
     <div class="content">
         <p>Any of these button styles can be used in all of the following examples.</p>
-        <div class="pb-4 2xl:flex items-start">
-            <a href="#standard-button" class="button 2xl:w-1/4 mr-4">Standard button</a>
-<pre class="code-block mb-0">
+
+        <div style="display: grid; 
+                    grid-template-columns: fit-content(200px) 1fr;
+                    column-gap: 1.5rem;
+                    row-gap: 1rem;
+                    align-items: start;
+        ">
+<a href="#standard-button" class="button">Standard button</a>
+<pre>
 {!! htmlspecialchars('<a href="#" class="button">My button</a>') !!}
 </pre>
-        </div>
-        <div class="pb-4 2xl:flex items-start">
-            <a href="#green-button" class="green-button 2xl:w-1/4 mr-4 flex-shrink-0">Green button</a>
-<pre class="code-block mb-0">
+
+<a href="#green-button" class="green-button">Green button</a>
+<pre>
 {!! htmlspecialchars('<a href="#" class="green-button">My button</a>') !!}
 </pre>
-        </div>
-        <div class="pb-4 2xl:flex items-start">
-            <a href="#green-gradient-button" class="green-gradient-button 2xl:w-1/4 mr-4 flex-shrink-0">Green gradient button</a>
-<pre class="code-block mb-0">
+
+<a href="#green-gradient-button" class="green-gradient-button">Green gradient button</a>
+<pre>
 {!! htmlspecialchars('<a href="#" class="green-gradient-button">My button</a>') !!}
 </pre>
-        </div>
-        <div class="pb-4 2xl:flex items-start">
-            <a href="#gold-button" class="gold-button 2xl:w-1/4 mr-4 flex-shrink-0">Gold button</a>
-<pre class="code-block mb-0">
+
+<a href="#gold-button" class="gold-button">Gold button</a>
+<pre>
 {!! htmlspecialchars('<a href="#" class="gold-button">My button</a>') !!}
 </pre>
-        </div>
-        <div class="pb-4 2xl:flex items-start">
-            <a href="#gold-gradient-button" class="gold-gradient-button 2xl:w-1/4 mr-4 flex-shrink-0">Gold gradient button</a>
-<pre class="code-block mb-0">
+<a href="#gold-gradient-button" class="gold-gradient-button">Gold gradient button</a>
+<pre>
 {!! htmlspecialchars('<a href="#" class="gold-gradient-button">My button</a>') !!}
 </pre>
         </div>
+
+
+
+
+
         <h2>Button text size variations</h2>
         <p>Add class "text-base", "text-lg" or "text-xl" to your button.</p>
         <div class="pb-4 2xl:flex items-start">

@@ -127,7 +127,7 @@ class ComponentButtonsController extends Controller
                     'filename' => 'accordion-styleguide',
                 ],
             ],
-            'button_row_0' => [
+            'button_row_1' => [
                 'data' => app(Button::class)->create(3, false, [
                 ]),
                 'component' => [
@@ -136,7 +136,34 @@ class ComponentButtonsController extends Controller
                     'columns' => 3
                 ],
             ],
-            'button_row_98' => [
+
+
+            // Default button row accordion
+            'accordion-101' => [
+                'data' => [
+                    0 => [
+                        'promo_item_id' => 'component_config_button_row_1',
+                        'title' => 'Default button row configuration',
+                        'description' => '',
+                        'tr1' => [
+                            'Page field' => 'modular-button-row',
+                            'Data' => '{
+"id": 0,
+"heading": "Default button row"
+"columns": 3,
+}',
+                        ],
+                    ],
+                ],
+                'component' => [
+                    'filename' => 'accordion-styleguide',
+                    'classes' => '-mt-gutter-sm'
+                ],
+            ],
+
+
+            // Large button row
+            'button_row_2' => [
                 'data' => app(Button::class)->create(3, false, [
                 ]),
                 'component' => [
@@ -146,7 +173,32 @@ class ComponentButtonsController extends Controller
                     'buttonSize' => 'large'
                 ],
             ],
-            'button_row_1' => [
+            'accordion-102' => [
+                'data' => [
+                    0 => [
+                        'promo_item_id' => 'component_config_button_row_2',
+                        'title' => 'Large button row configuration',
+                        'description' => '',
+                        'tr1' => [
+                            'Page field' => 'modular-button-row',
+                            'Data' => '{
+"id": 0,
+"heading": "Large button row"
+"columns": 3,
+"buttonSize": "large"
+}',
+                        ],
+                    ],
+                ],
+                'component' => [
+                    'filename' => 'accordion-styleguide',
+                    'classes' => '-mt-gutter-sm'
+                ],
+            ],
+            
+
+            // Green button row
+            'button_row_3' => [
                 'data' => app(Button::class)->create(3, false, [
                     'option' => 'Green',
                 ]),
@@ -156,7 +208,35 @@ class ComponentButtonsController extends Controller
                     'columns' => 3
                 ],
             ],
-            'button_row_99' => [
+            'accordion-103' => [
+                'data' => [
+                    0 => [
+                        'promo_item_id' => 'component_config_button_row_3',
+                        'title' => 'Green button row configuration',
+                        'description' => '',
+                        'tr1' => [
+                            'Page field' => 'modular-button-row',
+                            'Data' => '{
+"id": 0,
+"heading": "Green button row"
+"columns": 3,
+"option": "green"
+}
+
+// Or select "Green" from the button drop-down options instead of setting the component option.
+',
+                        ],
+                    ],
+                ],
+                'component' => [
+                    'filename' => 'accordion-styleguide',
+                    'classes' => '-mt-gutter-sm'
+                ],
+            ],
+
+
+            // Green gradient button row
+            'button_row_4' => [
                 'data' => app(Button::class)->create(3, false, [
                     'option' => 'Green gradient',
                 ]),
@@ -166,41 +246,290 @@ class ComponentButtonsController extends Controller
                     'columns' => 3
                 ],
             ],
-            'button_row_4' => [
-                'data' => $icon,
+            'accordion-104' => [
+                'data' => [
+                    0 => [
+                        'promo_item_id' => 'component_config_button_row_4',
+                        'title' => 'Green gradient button row configuration',
+                        'description' => '',
+                        'tr1' => [
+                            'Page field' => 'modular-button-row',
+                            'Data' => '{
+"id": 0,
+"heading": "Green gradient button row"
+"columns": 3,
+"option": "green gradient"
+}
+
+// Or select "Green gradient" from the button drop-down options instead of setting the component option.
+',
+                        ],
+                    ],
+                ],
                 'component' => [
-                    'heading' => 'Icon buttons',
-                    'filename' => 'button-row',
+                    'filename' => 'accordion-styleguide',
+                    'classes' => '-mt-gutter-sm'
                 ],
             ],
+
+
+            // Gold button row 
             'button_row_5' => [
+                'data' => app(Button::class)->create(3, false, [
+                    'option' => 'Gold',
+                ]),
+                'component' => [
+                    'heading' => 'Gold button row',
+                    'filename' => 'button-row',
+                    'columns' => 3
+                ],
+            ],
+            'accordion-105' => [
+                'data' => [
+                    0 => [
+                        'promo_item_id' => 'component_config_button_row_5',
+                        'title' => 'Gold button row configuration',
+                        'description' => '',
+                        'tr1' => [
+                            'Page field' => 'modular-button-row',
+                            'Data' => '{
+"id": 0,
+"heading": "Gold button row"
+"columns": 3,
+"option": "gold"
+}
+
+// Or select "Gold" from the button drop-down options instead of setting the component option.
+',
+                        ],
+                    ],
+                ],
+                'component' => [
+                    'filename' => 'accordion-styleguide',
+                    'classes' => '-mt-gutter-sm'
+                ],
+            ],
+
+
+            // Gold gradient button row
+            'button_row_6' => [
+                'data' => app(Button::class)->create(3, false, [
+                    'option' => 'Gold gradient',
+                ]),
+                'component' => [
+                    'heading' => 'Gold gradient button row',
+                    'filename' => 'button-row',
+                    'columns' => 3
+                ],
+            ],
+            'accordion-106' => [
+                'data' => [
+                    0 => [
+                        'promo_item_id' => 'component_config_button_row_6',
+                        'title' => 'Gold gradient button row configuration',
+                        'description' => '',
+                        'tr1' => [
+                            'Page field' => 'modular-button-row',
+                            'Data' => '{
+"id": 0,
+"heading": "Gold gradient button row"
+"columns": 3,
+"option": "gold gradient"
+}
+
+// Or select "Gold gradient" from the button drop-down options instead of setting the component option.',
+                        ],
+                    ],
+                ],
+                'component' => [
+                    'filename' => 'accordion-styleguide',
+                    'classes' => '-mt-gutter-sm'
+                ],
+            ],
+
+
+            // Two line button row
+            'button_row_8' => [
                 'data' => $two_line,
                 'component' => [
                     'heading' => 'Two-line buttons',
                     'filename' => 'button-row',
                 ],
             ],
-            'button_row_6' => [
+            'accordion-108' => [
+                'data' => [
+                    0 => [
+                        'promo_item_id' => 'component_config_button_row_8',
+                        'title' => 'Two line button row configuration',
+                        'description' => '',
+                        'tr1' => [
+                            'Page field' => 'modular-button-row',
+                            'Data' => '{
+"id": 0,
+"heading": "Two line button row"
+"columns": 3,
+"option": ""
+}
+
+// Use "title" and "excerpt" fields to show two-line button.
+',
+                        ],
+                    ],
+                ],
+                'component' => [
+                    'filename' => 'accordion-styleguide',
+                    'classes' => '-mt-gutter-sm'
+                ],
+            ],
+
+
+            // Icon button row
+            'button_row_7' => [
+                'data' => $icon,
+                'component' => [
+                    'heading' => 'Icon button row',
+                    'filename' => 'button-row',
+                ],
+            ],
+            'accordion-107' => [
+                'data' => [
+                    0 => [
+                        'promo_item_id' => 'component_config_button_row_7',
+                        'title' => 'Icon button row configuration',
+                        'description' => '',
+                        'tr1' => [
+                            'Page field' => 'modular-button-row',
+                            'Data' => '{
+"id": 0,
+"heading": "Icon button row"
+"columns": 3,
+"option": ""
+}
+
+// Icons: 40x40px PNG, SVG
+// Upload a PNG or SVG as the primary image to display an icon button.
+// Excerpt/second line is optional.
+',
+                        ],
+                    ],
+                ],
+                'component' => [
+                    'filename' => 'accordion-styleguide',
+                    'classes' => '-mt-gutter-sm'
+                ],
+            ],
+
+
+            // Image button row
+            'button_row_9' => [
                 'data' => $image,
                 'component' => [
                     'heading' => 'Image buttons',
                     'filename' => 'button-row',
                 ],
             ],
-            'button_row_7' => [
+            'accordion-109' => [
+                'data' => [
+                    0 => [
+                        'promo_item_id' => 'component_config_button_row_9',
+                        'title' => 'Image button row configuration',
+                        'description' => '',
+                        'tr1' => [
+                            'Page field' => 'modular-button-row',
+                            'Data' => '{
+"id": 0,
+"heading": "Image button row"
+"columns": 3,
+"option": "Image"
+}
+
+// Images: 600x218px JPG, PNG recommended with descriptive alternative text. 
+// Text within the image is not allowed; it cannot maintain readability when scaled.
+',
+                        ],
+                    ],
+                ],
+                'component' => [
+                    'filename' => 'accordion-styleguide',
+                    'classes' => '-mt-gutter-sm'
+                ],
+            ],
+
+
+            // SVG button row
+            'button_row_10' => [
                 'data' => $svg,
                 'component' => [
                     'heading' => 'SVG buttons',
                     'filename' => 'button-row',
                 ],
             ],
-            'button_row_8' => [
+            'accordion-110' => [
+                'data' => [
+                    0 => [
+                        'promo_item_id' => 'component_config_button_row_10',
+                        'title' => 'SVG button row configuration',
+                        'description' => '
+<p>SVG image text is acceptable since it is scalable. Secondary image alternative text not used.<br />
+You must provide enough contrast between the "background" and "SVG overlay" images to meet accessibility standards.</p>
+',
+                        'tr1' => [
+                            'Page field' => 'modular-button-row',
+                            'Data' => '{
+"id": 0,
+"heading": "SVG button row"
+"columns": 3,
+"option": ""
+}
+
+// Background image: 600x218px (JPG, PNG) recommended with descriptive alternative text. 
+// SVG overlay image: Same dimensions as the primary image. 
+',
+                        ],
+                    ],
+                ],
+                'component' => [
+                    'filename' => 'accordion-styleguide',
+                    'classes' => '-mt-gutter-sm'
+                ],
+            ],
+
+
+            // PDF button row
+            'button_row_11' => [
                 'data' => $pdf,
                 'component' => [
                     'heading' => 'PDF link buttons',
                     'filename' => 'button-row',
                 ],
             ],
+            'accordion-111' => [
+                'data' => [
+                    0 => [
+                        'promo_item_id' => 'component_config_button_row_11',
+                        'title' => 'PDF button row configuration',
+                        'description' => '',
+                        'tr1' => [
+                            'Page field' => 'modular-button-row',
+                            'Data' => '{
+"id": 0,
+"heading": "PDF button row"
+"columns": 3,
+"option": "Image"
+}
+
+// When linking to a pdf, "(pdf)" is added automatically.
+',
+                        ],
+                    ],
+                ],
+                'component' => [
+                    'filename' => 'accordion-styleguide',
+                    'classes' => '-mt-gutter-sm'
+                ],
+            ],
+
+
             'promo_row_1'  => [
                 'data' => [
                     0 => [
@@ -236,6 +565,6 @@ class ComponentButtonsController extends Controller
         // Assign components globally
         $request->data['base']['components'] = $components;
 
-        return view('childpage', merge($request->data, $components));
+        return view('childpage', merge($request->data ));
     }
 }

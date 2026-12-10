@@ -2,9 +2,30 @@
 @use '../utilities/colors' as colors;
 @use '../utilities/type' as type;
 
+/* CMS buttons */
+.green-button {
+    @include buttons.green-button-base;
+}
+
+.green-gradient-button {
+    @include buttons.green-gradient-button-base;
+
+    background-image: buttons.$green-gradient-btn-bg;
+}
+
+.gold-button {
+    @include buttons.gold-button-base;
+}
+
+.gold-gradient-button {
+    @include buttons.gold-gradient-button-base;
+
+    background-image: buttons.$gold-gradient-btn-bg;
+}
+
 .button {
     @include buttons.button-base(
-        $text-align: center
+    $text-align: center
     );
 
     /* Replaces .button--icon-one-line, .button--two-line */
@@ -86,36 +107,11 @@
         &:hover {
             background-color: colors.$gold-200;
         }
-   }
+    }
 }
 
-/* CMS buttons */
-.green-button {
-    @include buttons.green-button-base;
-}
-
-.green-gradient-button {
-    @include buttons.green-gradient-button-base;
-
-    background-image: buttons.$green-gradient-btn-bg;
-}
-
-.gold-button {
-    @include buttons.gold-button-base;
-}
-
-.gold-gradient-button {
-    @include buttons.gold-gradient-button-base;
-
-    background-image: buttons.$gold-gradient-btn-bg;
-}
-
-/* Favoring explicity */ 
-.button,
-.green-button,
-.green-gradient-button,
-.gold-button,
-.gold-gradient-button {
+/* Specificity problems when used with CMS button classes */
+.button {
     &--large {
         padding-block: 1rem;
         font-size: type.$text-base;
