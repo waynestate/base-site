@@ -7,7 +7,7 @@
         $text-align: center
     );
 
-    /* Supports .button--icon-one-line, .button--two-line */
+    /* Replaces .button--icon-one-line, .button--two-line */
     &:has(img),
     &:has(.button__excerpt) {
         text-align: left;
@@ -31,7 +31,7 @@
         }
     }
 
-    /* Supports .button--icon-one-line */
+    /* Replaces .button--icon-one-line */
     &:has(img) {
         grid-template-columns: fit-content(2.5rem) 1fr;
         grid-template-rows: min-content min-content;
@@ -43,7 +43,7 @@
         }
     }
 
-    /* Supports .button--two-line */
+    /* Replaces .button--two-line */
     &:has(.button__excerpt) .button__image {
         grid-row: 1 / -1;
     }
