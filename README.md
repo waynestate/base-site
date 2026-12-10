@@ -56,6 +56,8 @@ Assets are built with [Vite](https://vitejs.dev/) (`vite.config.mjs`) into `publ
 
 Each build first runs `scripts/prepare-assets.mjs`, which generates the header/footer/error Blade files, links `public/_static` and, outside production builds, installs the git hook.
 
+Styles go through Dart Sass first and then PostCSS (Tailwind + autoprefixer, see `postcss.config.js`). So Sass modules (`@use`, mixins) resolve before Tailwind runs, and `@apply` keeps working in the same files. `resources/scss` is a Sass load path, so any partial can `@use 'utilities/colors'` without a relative path.
+
 ## Deployment
 
 * Setup the following config variables in `Envoy.blade.php`
@@ -132,6 +134,15 @@ Email web@wayne.edu with your request.
 1. This folder contains all the views for the front-end using the [blade templating engine](https://laravel.com/docs/)
 1. Files must be saved in the format of: `homepage.blade.php`
 1. Components: Contains views that are reusable
+
+## Converting a component from Tailwind to Sass
+
+Components are moving from Tailwind utilities and `@apply` to plain Sass one at a time, and both build side by side. Buttons is the reference: tokens live in `resources/scss/utilities/` (`colors.scss`, `type.scss`), reusable styles are parameterized mixins in `utilities/buttons.scss`, and the component file (`components/_global-buttons.scss`) stays thin.
+
+1. Load what the component needs with `@use` (e.g. `@use 'utilities/colors' as colors;`) instead of relying on Tailwind's `theme()` or `@apply`.
+1. Replace `@apply` and `@screen` in the component's SCSS with plain CSS and the shared tokens/mixins.
+1. Leave the partial's `@import` in `main.scss` as it is. Unconverted partials keep using `@import` until all of them are converted (Dart Sass 3 drops `@import`; its deprecation warning is silenced in `vite.config.mjs` until then).
+1. Check the component in `/styleguide` against the previous build.
 
 ## Site-specific styles and scripts
 
