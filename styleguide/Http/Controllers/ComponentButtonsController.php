@@ -40,26 +40,12 @@ class ComponentButtonsController extends Controller
             'option' => 'Default',
         ]);
 
-        // Image
-        $image = app(Button::class)->create(3, true, [
-            'title' => 'Image',
-            'option' => 'Image',
-            'relative_url' => "/styleguide/image/600x218?text=Primary+image+only",
-        ]);
-
-        // PDF
-        $pdf = app(Button::class)->create(3, true, [
-            'title' => 'PDF',
-            'option' => 'Image',
-            'relative_url' => "/styleguide/image/600x218?text=Image+linking+to+a+pdf",
+        // Two-line button
+        $two_line = app(Button::class)->create(3, true, [
+            'title' => 'Two-line button',
+            'option' => 'Green',
+            'excerpt' => 'Excerpt text here',
             'link' => '#.pdf',
-        ]);
-
-        // SVG overlay
-        $svg = app(Button::class)->create(3, true, [
-            'title' => 'SVG overlay on dark background',
-            'option' => 'Image',
-            'overlay' => true,
         ]);
 
         // Icon buttons
@@ -71,11 +57,25 @@ class ComponentButtonsController extends Controller
             'icon' => true,
         ]);
 
-        // Two-line button
-        $two_line = app(Button::class)->create(3, true, [
-            'title' => 'Two-line button',
-            'option' => 'Green',
-            'excerpt' => 'Excerpt text here',
+        // Image
+        $image = app(Button::class)->create(3, true, [
+            'title' => 'Image',
+            'option' => 'Image',
+            'relative_url' => "/styleguide/image/600x218?text=Primary+image+only",
+        ]);
+
+        // SVG overlay
+        $svg = app(Button::class)->create(3, true, [
+            'title' => 'SVG overlay on dark background',
+            'option' => 'Image',
+            'overlay' => true,
+        ]);
+
+        // PDF
+        $pdf = app(Button::class)->create(3, true, [
+            'title' => 'PDF',
+            'option' => 'Image',
+            'relative_url' => "/styleguide/image/600x218?text=Image+linking+to+a+pdf",
             'link' => '#.pdf',
         ]);
 
