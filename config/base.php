@@ -408,6 +408,10 @@ $global_config = [
             'Title',
         ],
 
+        'modal_fields' => [
+            'Title',
+        ],
+
         /*
         |--------------------------------------------------------------------------
         | Fields that should be displayed as a URL
