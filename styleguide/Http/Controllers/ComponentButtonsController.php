@@ -195,7 +195,7 @@ class ComponentButtonsController extends Controller
                     'classes' => '-mt-gutter-sm'
                 ],
             ],
-            
+
 
             // Green button row
             'button_row_3' => [
@@ -273,7 +273,7 @@ class ComponentButtonsController extends Controller
             ],
 
 
-            // Gold button row 
+            // Gold button row
             'button_row_5' => [
                 'data' => app(Button::class)->create(3, false, [
                     'option' => 'Gold',
@@ -565,6 +565,6 @@ You must provide enough contrast between the "background" and "SVG overlay" imag
         // Assign components globally
         $request->data['base']['components'] = $components;
 
-        return view('childpage', merge($request->data ));
+        return view('childpage', merge($request->data));
     }
 }
