@@ -1,8 +1,13 @@
 <?php
 
+use App\Http\Controllers\CmsWebhookController;
 use App\Http\Controllers\PromoController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\WildCardController;
+
+// Signed CMS/News/Profile/Event webhook endpoint (bypasses CMS page Data middleware)
+Route::post('_cms/sync', CmsWebhookController::class)
+    ->withoutMiddleware([\App\Http\Middleware\Data::class, \App\Http\Middleware\Formy::class]);
 
 /*
 |--------------------------------------------------------------------------
