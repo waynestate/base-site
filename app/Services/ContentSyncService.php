@@ -314,6 +314,7 @@ class ContentSyncService
         $totalProfiles = 0;
 
         foreach ($siteIds as $profileSiteId) {
+            $this->wsuApi->nextRequestProduction();
             $groups = $this->wsuApi->sendRequest('profile.groups.listing', [
                 'method' => 'profile.groups.listing',
                 'site_id' => $profileSiteId,
@@ -323,13 +324,53 @@ class ContentSyncService
                 $this->store->upsertProfileGroups($profileSiteId, $groups);
             }
 
+            $this->wsuApi->nextRequestProduction();
             $bulk = $this->wsuApi->sendRequest('profile.users.bulk', [
                 'method' => 'profile.users.bulk',
                 'site_id' => $profileSiteId,
                 'include_courses' => true,
             ]);
 
-            foreach ((array) ($bulk['profiles'] ?? []) as $profile) {
+            $profiles = [];
+            if (is_array($bulk) && ! array_key_exists('error', $bulk) && isset($bulk['profiles'])) {
+                $profiles = (array) $bulk['profiles'];
+            } else {
+                // Fallback when profile.users.bulk is not yet deployed on production API
+                $this->wsuApi->nextRequestProduction();
+                $listing = $this->wsuApi->sendRequest('profile.users.listing', [
+                    'method' => 'profile.users.listing',
+                    'site_id' => $profileSiteId,
+                ]);
+
+                if (is_array($listing) && ! array_key_exists('error', $listing)) {
+                    foreach ($listing as $userId => $profile) {
+                        if (! is_array($profile)) {
+                            continue;
+                        }
+
+                        $accessid = strtolower(trim((string) ($profile['data']['AccessID'] ?? '')));
+                        if ($accessid !== '') {
+                            $this->wsuApi->nextRequestProduction();
+                            $detail = $this->wsuApi->sendRequest('profile.users.view', [
+                                'method' => 'profile.users.view',
+                                'site_id' => $profileSiteId,
+                                'accessid' => $accessid,
+                                'include_courses' => 'true',
+                            ]);
+
+                            if (is_array($detail) && empty($detail['error']) && ! empty($detail['profiles'][$profileSiteId])) {
+                                $profile = $detail['profiles'][$profileSiteId];
+                                $profile['courses'] = $detail['courses'] ?? [];
+                            }
+                        }
+
+                        $profile['user'] = $profile['user'] ?? ['user_id' => $userId];
+                        $profiles[$userId] = $profile;
+                    }
+                }
+            }
+
+            foreach ($profiles as $profile) {
                 $accessid = strtolower(trim((string) ($profile['data']['AccessID'] ?? '')));
                 if ($accessid === '') {
                     continue;
@@ -356,6 +397,7 @@ class ContentSyncService
      */
     public function syncProfile(int $siteId, string $accessid): bool
     {
+        $this->wsuApi->nextRequestProduction();
         $response = $this->wsuApi->sendRequest('profile.users.view', [
             'method' => 'profile.users.view',
             'site_id' => $siteId,
@@ -496,6 +538,7 @@ class ContentSyncService
     {
         $endDate = date('Y-m-d', strtotime('+6 month'));
 
+        $this->wsuApi->nextRequestProduction();
         $listing = $this->wsuApi->sendRequest('calendar.events.listing', [
             'method' => 'calendar.events.listing',
             'site' => $siteId,
@@ -508,6 +551,7 @@ class ContentSyncService
             : [];
         $this->store->upsertEvents($siteId, 'listing', $events);
 
+        $this->wsuApi->nextRequestProduction();
         $fullListing = $this->wsuApi->sendRequest('calendar.events.fulllisting', [
             'method' => 'calendar.events.fulllisting',
             'site' => $siteId,
