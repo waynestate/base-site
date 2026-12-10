@@ -23,9 +23,10 @@
     background-image: buttons.$gold-gradient-btn-bg;
 }
 
+/* Buttons with BEM */
 .button {
     @include buttons.button-base(
-    $text-align: center
+        $text-align: center
     );
 
     /* Replaces .button--icon-one-line, .button--two-line */
@@ -104,10 +105,7 @@
             background-color: colors.$gold-200;
         }
     }
-}
 
-/* Specificity problems when used with CMS button classes */
-.button {
     &--large {
         padding-block: 1rem;
         font-size: type.$text-base;
