@@ -2,18 +2,27 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Support\Facades\Vite;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class SiteStyleLayoutTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Resolves to tests/Fixtures/vite/manifest.json, which has a "nursing" site entry
+        Vite::useBuildDirectory('../tests/Fixtures/vite');
+    }
+
     #[Test]
     public function layout_renders_additive_site_css_and_site_js_when_provided(): void
     {
         $view = $this->view('childpage', [
             'base' => [
-                'site_css' => '_resources/css/404.css',
-                'site_js' => '_resources/js/main.js',
+                'site_css' => 'resources/scss/nursing/main.scss',
+                'site_js' => 'resources/js/nursing/main.js',
                 'page' => [
                     'controller' => 'ChildpageController',
                     'title' => 'Test Page',
@@ -27,18 +36,19 @@ final class SiteStyleLayoutTest extends TestCase
 
         $html = (string) $view;
 
-        $mainCss = mix('_resources/css/main.css');
-        $siteCss = mix('_resources/css/404.css');
-        $mainJs = mix('_resources/js/main.js');
+        $mainCssPos = strpos($html, 'assets/main-AAAA.css');
+        $siteCssPos = strpos($html, 'assets/main-CCCC.css');
+        $mainJsPos = strpos($html, 'assets/main-BBBB.js');
+        $siteJsPos = strpos($html, 'assets/main-DDDD.js');
 
-        $this->assertStringContainsString('<link rel="stylesheet" href="' . $mainCss . '">', $html);
-        $this->assertStringContainsString('<link rel="stylesheet" href="' . $siteCss . '">', $html);
-        $this->assertStringContainsString('<script src="' . $mainJs . '"></script>', $html);
+        $this->assertNotFalse($mainCssPos);
+        $this->assertNotFalse($siteCssPos);
+        $this->assertNotFalse($mainJsPos);
+        $this->assertNotFalse($siteJsPos);
 
-        // Verify ordering: site_css must come after main.css
-        $mainCssPos = strpos($html, '<link rel="stylesheet" href="' . $mainCss . '">');
-        $siteCssPos = strpos($html, '<link rel="stylesheet" href="' . $siteCss . '">');
+        // Site assets must load after the base assets so they can override them
         $this->assertGreaterThan($mainCssPos, $siteCssPos);
+        $this->assertGreaterThan($mainJsPos, $siteJsPos);
     }
 
     #[Test]
@@ -59,8 +69,9 @@ final class SiteStyleLayoutTest extends TestCase
 
         $html = (string) $view;
 
-        $this->assertStringContainsString('<link rel="stylesheet" href="' . mix('_resources/css/main.css') . '">', $html);
-        $this->assertStringNotContainsString('_resources/css/404.css', $html);
-        $this->assertSame(1, substr_count($html, '<script src='));
+        $this->assertStringContainsString('assets/main-AAAA.css', $html);
+        $this->assertStringContainsString('assets/main-BBBB.js', $html);
+        $this->assertStringNotContainsString('assets/main-CCCC.css', $html);
+        $this->assertStringNotContainsString('assets/main-DDDD.js', $html);
     }
 }

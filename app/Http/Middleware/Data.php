@@ -184,9 +184,25 @@ class Data
     }
 
     /**
-     * Get the site-specific CSS file path if it exists in the mix manifest.
+     * Get the site-specific SCSS entry if it was built into the Vite manifest.
      */
-    public function getSiteCss(?string $site = null): ?string
+    public function getSiteCss(?string $site = null, ?array $manifest = null): ?string
+    {
+        return $this->getSiteEntry('resources/scss/{site}/main.scss', $site, $manifest);
+    }
+
+    /**
+     * Get the site-specific JS entry if it was built into the Vite manifest.
+     */
+    public function getSiteJs(?string $site = null, ?array $manifest = null): ?string
+    {
+        return $this->getSiteEntry('resources/js/{site}/main.js', $site, $manifest);
+    }
+
+    /**
+     * Resolve a site entry path from a {site} pattern, or null when it is not built.
+     */
+    protected function getSiteEntry(string $pattern, ?string $site, ?array $manifest): ?string
     {
         $site = Str::slug($site ?? config('app.name', 'base'));
 
@@ -194,35 +210,18 @@ class Data
             return null;
         }
 
-        $manifest = $this->getMixManifest();
-        $path = '/_resources/css/'.$site.'.css';
+        $entry = str_replace('{site}', $site, $pattern);
+        $manifest = $manifest ?? $this->getViteManifest();
 
-        return isset($manifest[$path]) ? '_resources/css/'.$site.'.css' : null;
+        return isset($manifest[$entry]) ? $entry : null;
     }
 
     /**
-     * Get the site-specific JS file path if it exists in the mix manifest.
+     * Get the Vite manifest array.
      */
-    public function getSiteJs(?string $site = null): ?string
+    public function getViteManifest(?string $path = null): array
     {
-        $site = Str::slug($site ?? config('app.name', 'base'));
-
-        if (empty($site) || $site === 'base') {
-            return null;
-        }
-
-        $manifest = $this->getMixManifest();
-        $path = '/_resources/js/'.$site.'.js';
-
-        return isset($manifest[$path]) ? '_resources/js/'.$site.'.js' : null;
-    }
-
-    /**
-     * Get the mix manifest array.
-     */
-    public function getMixManifest(?string $path = null): array
-    {
-        $path = $path ?? public_path('mix-manifest.json');
+        $path = $path ?? public_path('_resources/manifest.json');
 
         if (! file_exists($path)) {
             return [];
@@ -232,20 +231,19 @@ class Data
     }
 
     /**
-     * Get the available custom sites from the mix manifest.
+     * Get the available custom sites from the Vite manifest.
      *
      * @return array<string, string>
      */
     public function getAvailableStyleguideSites(?array $manifest = null): array
     {
-        $manifest = $manifest ?? $this->getMixManifest();
-        $reserved = ['main', '404', '403', '429', '500'];
+        $manifest = $manifest ?? $this->getViteManifest();
         $sites = [];
 
-        foreach (array_keys($manifest) as $path) {
-            if (preg_match('#^/_resources/(css|js)/([a-zA-Z0-9_-]+)\.(css|js)$#', $path, $matches)) {
-                $site = $matches[2];
-                if (! in_array($site, $reserved, true) && ! isset($sites[$site])) {
+        foreach (array_keys($manifest) as $entry) {
+            if (preg_match('#^resources/(?:scss|js)/([a-zA-Z0-9_-]+)/main\.(?:scss|js)$#', $entry, $matches)) {
+                $site = $matches[1];
+                if (! isset($sites[$site])) {
                     $sites[$site] = Str::headline($site);
                 }
             }
