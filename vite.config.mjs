@@ -74,6 +74,17 @@ export default defineConfig({
         // Support the webpack-style `@import "~package/..."` in main.scss.
         alias: [{ find: /^~/, replacement: '' }],
     },
+    css: {
+        // Vite runs Sass first, then postcss.config.js (Tailwind + autoprefixer) on the result.
+        preprocessorOptions: {
+            scss: {
+                // Lets any partial `@use 'utilities/colors'` without a relative path.
+                loadPaths: [path.resolve('resources/scss')],
+                // main.scss still @imports unconverted partials; Dart Sass 3 removes @import.
+                silenceDeprecations: ['import'],
+            },
+        },
+    },
     build: {
         sourcemap: true,
         watch: isWatchBuild
