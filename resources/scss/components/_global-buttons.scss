@@ -49,24 +49,44 @@
     }
 
     &--green {
-        @extend %green-button-base;
+        color: colors.$white;
+        background-color: colors.$green;
+
+        &:hover {
+            background-color: colors.$green-600;
+        }
     }
 
     &--green-gradient {
-        @extend %green-button-base;
-
+        color: colors.$white;
+        background-color: colors.$green;
         background-image: buttons.$green-gradient-btn-bg;
+
+        &:hover {
+            background-color: colors.$green-600;
+        }
     }
 
     &--gold {
-        @extend %gold-button-base;
+        // extra styles we don't need
+        //@include buttons.gold-button-base;
+
+        // only the modifiers 
+        background-color: colors.$gold-300;
+
+        &:hover {
+            background-color: colors.$gold-200;
+        }
     }
 
     &--gold-gradient {
-        @extend %gold-button-base;
-
+        background-color: colors.$gold-300;
         background-image: buttons.$gold-gradient-btn-bg;
-    }
+
+        &:hover {
+            background-color: colors.$gold-200;
+        }
+   }
 }
 
 /* CMS buttons */
