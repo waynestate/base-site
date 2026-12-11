@@ -200,7 +200,7 @@ final class LocalContentModeTest extends TestCase
             'body' => '<p>Full study body</p>',
             'article_date' => '2026-11-01 10:00:00',
             'expired_date' => null,
-            'link' => '/news/iog-study-9001',
+            'link' => 'https://base.wayne.localhost/news/iog-study-9001',
             'topics' => [['topic_id' => 5, 'slug' => 'research', 'name' => 'Research']],
             'faculty' => [['accessid' => 'ab1234', 'first_name' => 'Jane', 'last_name' => 'Smith']],
             'files' => [],

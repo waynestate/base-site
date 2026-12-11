@@ -104,7 +104,12 @@ class ArticleController extends Controller
             $linkURL = parse_url($article['article']['data']['link']);
 
             if (! empty($linkURL['host'])) {
-                return redirect($article['article']['data']['link']);
+                $isSelfRedirect = strcasecmp($linkURL['host'], $request->getHost()) === 0
+                    && trim((string) ($linkURL['path'] ?? ''), '/') === trim($request->getPathInfo(), '/');
+
+                if (! $isSelfRedirect) {
+                    return redirect($article['article']['data']['link']);
+                }
             }
         }
 
