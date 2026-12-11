@@ -48,27 +48,11 @@ jobs:
               uses: actions/setup-node@v5
               with:
                     node-version: 26.x
-                    # setup-node v5 auto-runs 'yarn cache dir' when a yarn.lock
-                    # is present; that probe uses the runner's global yarn
-                    # 1.22.22 and fails on the 'packageManager: yarn@4.9.2'
-                    # field before corepack is enabled. Disable it — we cache
-                    # manually below.
-                    package-manager-cache: false
-            # Cache by key only — no yarn probe, so this won't clash with the
-            # corepack/yarn 4 bootstrap that `make yarn` performs.
-            - name: Cache Node modules
-              uses: actions/cache@v6
-              with:
-                    path: |
-                        node_modules
-                        .yarn/cache
-                    key: ${{ runner.os }}-node-${{ hashFiles('yarn.lock') }}
-                    restore-keys: |
-                        ${{ runner.os }}-node-
+                    cache: npm
             - name: Install node dependences
-              run: make yarn
+              run: make npm
             - name: Append node_modules to PATH
-              run: echo "vendor/bin:node_modules/.bin:${HOME}/.yarn/bin" >> $GITHUB_PATH
+              run: echo "vendor/bin:node_modules/.bin" >> $GITHUB_PATH
             - name: Install composer dependencies
               run: make composerinstalldev
             - name: Build the site

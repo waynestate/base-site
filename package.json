@@ -4,12 +4,14 @@
   "version": "8.19.1",
   "description": "",
   "scripts": {
-    "prepare-assets": "node scripts/prepare-assets.mjs",
     "dev": "npm run development",
-    "development": "npm run prepare-assets && vite build",
+    "predevelopment": "node scripts/prepare-assets.mjs",
+    "development": "vite build",
     "prod": "npm run production",
-    "production": "npm run prepare-assets -- --production && vite build",
-    "watch": "npm run prepare-assets && vite build --watch",
+    "preproduction": "node scripts/prepare-assets.mjs --production",
+    "production": "vite build",
+    "prewatch": "node scripts/prepare-assets.mjs",
+    "watch": "vite build --watch",
     "lint": "eslint resources/js/**/*.js",
     "lint:fix": "eslint resources/js/**/*.js --fix",
     "phpstan": "make phpstan",
@@ -57,6 +59,5 @@
       "emitter": "https://github.com/Mango/emitter.git#0.0.7"
     }
   },
-  "packageManager": "yarn@4.9.2",
   "$schema": "https://www.schemastore.org/package.json"
 }
