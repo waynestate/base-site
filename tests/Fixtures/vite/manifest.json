@@ -1,0 +1,22 @@
+{
+    "resources/scss/main.scss": {
+        "file": "assets/main-AAAA.css",
+        "src": "resources/scss/main.scss",
+        "isEntry": true
+    },
+    "resources/js/main.js": {
+        "file": "assets/main-BBBB.js",
+        "src": "resources/js/main.js",
+        "isEntry": true
+    },
+    "resources/scss/nursing/main.scss": {
+        "file": "assets/main-CCCC.css",
+        "src": "resources/scss/nursing/main.scss",
+        "isEntry": true
+    },
+    "resources/js/nursing/main.js": {
+        "file": "assets/main-DDDD.js",
+        "src": "resources/js/nursing/main.js",
+        "isEntry": true
+    }
+}
