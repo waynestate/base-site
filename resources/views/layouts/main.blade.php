@@ -48,7 +48,7 @@
     @yield('top')
 
     @if(!empty($base['hero']) && (!empty($base['hero']['component']['heroPlacement']) && $base['hero']['component']['heroPlacement'] != 'contained'))
-        @include('components.hero', ['hero' => $base['hero']])
+        <x-hero :hero="$base['hero']" :base="$base" />
 
         @yield('under-hero')
     @endif
@@ -62,7 +62,7 @@
                 @if(($base['hero']['component']['heroLayout'] ?? '') === 'carousel')
                     @include('components.hero-carousel', ['hero' => $base['hero'], 'class' => 'hero--contained'])
                 @else
-                    @include('components.hero', ['hero' => $base['hero'], 'class' => 'hero--contained'])
+                    <x-hero :hero="$base['hero']" class="hero--contained" :base="$base" />
                 @endif
             @endif
 

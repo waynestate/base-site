@@ -2,7 +2,7 @@
 
 @section('content')
     @if(using_styleguide() == true)
-        @include('components.page-content')
+        <x-page-content :base="$base" />
     @endif
 
     @if(!empty($promo['relative_url']))

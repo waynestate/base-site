@@ -2,7 +2,7 @@
 
 @section('content')
     @include('partials.page-title', ['title' => $base['page']['title']])
-    @include('components.page-content')
+    <x-page-content :base="$base" />
     
     @php
         $columns = config('base.profile.columns', 4);

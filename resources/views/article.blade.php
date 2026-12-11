@@ -2,7 +2,7 @@
 
 @section('content')
     @include('partials.page-title', ['title' => $article['data']['title']])
-    @include('components.page-content')
+    <x-page-content :base="$base" />
 
     <div class="news-item">
         <time class="block text-sm text-gray-500 mb-6" datetime="{{ $article['data']['article_date'] }}">{{ apdatetime(date('F j, Y', strtotime($article['data']['article_date']))) }}</time>

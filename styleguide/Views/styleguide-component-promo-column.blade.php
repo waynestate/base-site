@@ -9,13 +9,13 @@
 
 
     @if(!empty($accordion))
-        @include('components.accordion', ['data' => $accordion])
+        <x-accordion :data="$accordion" />
     @endif
 
     <h2>Promo column</h2>
     <div class="w-full md:w-1/2">
         @if(!empty($promo_column_1))
-            @include('components.promo-column', ['data' => $promo_column_1])
+            <x-promo-column :data="$promo_column_1" />
         @endif
     </div>
     <hr />
@@ -23,7 +23,7 @@
     <h2>Promo column with youtube link</h2>
     <div class="w-full md:w-1/2">
         @if(!empty($promo_column_2))
-            @include('components.promo-column', ['data' => $promo_column_2])
+            <x-promo-column :data="$promo_column_2" />
         @endif
     </div>
 @endsection

@@ -3,6 +3,11 @@
     $url => string '/news/'
     $link_text => string // 'More news'
 --}}
+@props([
+    'data' => [],
+    'component' => [],
+    'base' => [],
+])
 @if(!empty($data))
     <ul>
         @foreach($data as $item)

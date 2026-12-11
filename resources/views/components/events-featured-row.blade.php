@@ -1,3 +1,8 @@
+@props([
+    'data' => [],
+    'component' => [],
+    'base' => [],
+])
 <ul class="grid gap-4 {{ !empty($component['columns']) && $component['columns'] % 2 == 0 ? (count($data) >= 4 ? ' sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-'.($component['columns']) : ' md:grid-cols-'.$component['columns']) : (count($data) >= 3 ? ' sm:grid-cols-1 md:grid-cols-3' : ' md:grid-cols-'.$component['columns']) }}">
     @if(!empty($data))
         @foreach($data as $item)

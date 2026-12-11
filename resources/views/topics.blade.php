@@ -2,7 +2,7 @@
 
 @section('content')
     @include('partials.page-title', ['title' => $base['page']['title']])
-    @include('components.page-content')
+    <x-page-content :base="$base" />
 
     @if(!empty($topics['data']))
         @foreach($topics['data'] as $letter => $topics)

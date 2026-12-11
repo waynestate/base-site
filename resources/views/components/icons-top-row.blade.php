@@ -1,6 +1,10 @@
 {{--
     $item => array // ['title', 'link', 'excerpt', 'relative_url', 'filename_alt_text']
 --}}
+@props([
+    'data' => [],
+    'component' => [],
+])
 <ul class="grid items-start gap-6 gap-y-2 lg:gap-8 lg:gap-y-4 grid-cols-2 lg:grid-cols-{{ !empty($component['columns']) && count($data) % 2 == 0 ? '2' : '3' }} xl:grid-cols-{{ !empty($component['columns']) ? $component['columns'] : '2' }}">
     @foreach($data as $item)
         <li>
