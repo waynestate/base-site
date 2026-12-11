@@ -104,6 +104,21 @@
         @apply no-underline;
     }
 
+    h1 a:hover,
+    h1 a:focus,
+    h2 a:hover,
+    h2 a:focus,
+    h3 a:hover,
+    h3 a:focus,
+    h4 a:hover,
+    h4 a:focus,
+    h5 a:hover,
+    h5 a:focus,
+    h6 a:hover,
+    h6 a:focus {
+        @apply border-0;
+    }
+
     blockquote {
         @apply border-l-12 border-gold mx-4 xl:mx-auto my-8 py-4 pl-8 xl:w-4/5;
 

@@ -7,6 +7,9 @@
 @import "~@waynestate/wsuheader/dist/header";
 @import "~@waynestate/wsufooter/dist/footer";
 
+/* Styleguide */
+@import "styleguide";
+
 /* Partials */
 @import "partials/layout";
 @import "partials/component-loop";
@@ -37,7 +40,6 @@
 @import "components/cms-layouts";
 @import "components/play-video-button";
 @import "components/pdf";
-@import "components/full-width-styleguide-hero";
 @import "components/policy-numbering";
 @import "components/hero";
 @import "components/catalog";
