@@ -2,12 +2,14 @@
 
 namespace App\Repositories;
 
+use App\ModularComponents\ComponentStyles;
 use App\ModularComponents\EventsComponent;
 use App\ModularComponents\ModularComponent;
 use App\ModularComponents\NewsAndEventsComponent;
 use App\ModularComponents\NewsComponent;
 use App\ModularComponents\ProfileComponent;
 use App\ModularComponents\StaticComponent;
+use App\Support\Url;
 use Contracts\Repositories\ModularPageRepositoryContract;
 use Illuminate\Cache\Repository;
 use Illuminate\Support\Str;
@@ -56,17 +58,22 @@ class ModularPageRepository implements ModularPageRepositoryContract
     /** @var Repository */
     protected $cache;
 
+    /** @var ComponentStyles */
+    protected $styles;
+
     /**
      * Construct the repository.
      */
     public function __construct(
         Connector $wsuApi,
         ParsePromos $parsePromos,
-        Repository $cache
+        Repository $cache,
+        ComponentStyles $styles
     ) {
         $this->wsuApi = $wsuApi;
         $this->parsePromos = $parsePromos;
         $this->cache = $cache;
+        $this->styles = $styles;
     }
 
     /**
@@ -254,96 +261,7 @@ class ModularPageRepository implements ModularPageRepositoryContract
      */
     public function fullyQualifiedUrl(string $url, string $base_url = ''): string
     {
-        if (Str::startsWith($url, '#')) {
-            return $url;
-        }
-
-        $app_host = $this->normalizeHost((string) config('app.url'));
-
-        if ($app_host !== null && $this->normalizeHost($base_url) === $app_host) {
-            return $this->normalizeHost($url) === $app_host ? $this->relativePath($url) : $url;
-        }
-
-        if ($this->isAbsoluteUrl($url)) {
-            return $url;
-        }
-
-        if ($this->isUrlWithoutScheme($url)) {
-            return $this->urlWithScheme($url);
-        }
-
-        if (empty($base_url)) {
-            return $url;
-        }
-
-        return rtrim($this->urlWithScheme($base_url), '/').'/'.ltrim($url, '/');
-    }
-
-    /**
-     * Determine if the URL is already absolute (has a scheme or is protocol-relative).
-     */
-    protected function isAbsoluteUrl(string $url): bool
-    {
-        return Str::startsWith($url, '//') || parse_url($url, PHP_URL_SCHEME) !== null;
-    }
-
-    /**
-     * Determine if the URL is a bare domain without a scheme, e.g. "wayne.edu/apply".
-     */
-    protected function isUrlWithoutScheme(string $url): bool
-    {
-        return preg_match('/^[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?:[\/?#]|$)/', $url) === 1;
-    }
-
-    /**
-     * Add an https scheme to the URL if it doesn't already have one.
-     */
-    protected function urlWithScheme(string $url): string
-    {
-        if (parse_url($url, PHP_URL_SCHEME) !== null) {
-            return $url;
-        }
-
-        return Str::startsWith($url, '//') ? 'https:'.$url : 'https://'.$url;
-    }
-
-    /**
-     * Extract and normalize the host from a URL, or null when the URL has no host
-     * (e.g. a relative path or anchor).
-     */
-    protected function normalizeHost(string $url): ?string
-    {
-        if ($url === '' || Str::startsWith($url, '#')) {
-            return null;
-        }
-
-        if ($this->isAbsoluteUrl($url) || $this->isUrlWithoutScheme($url)) {
-            $host = parse_url($this->urlWithScheme($url), PHP_URL_HOST);
-        } else {
-            $host = null;
-        }
-
-        if (empty($host)) {
-            return null;
-        }
-
-        $host = strtolower($host);
-
-        return Str::startsWith($host, 'www.') ? substr($host, 4) : $host;
-    }
-
-    /**
-     * Strip the scheme and host from a URL, keeping the path, query, and fragment.
-     */
-    protected function relativePath(string $url): string
-    {
-        $parseable = $this->urlWithScheme($url);
-
-        $path = parse_url($parseable, PHP_URL_PATH) ?: '/';
-        $query = parse_url($parseable, PHP_URL_QUERY);
-        $fragment = parse_url($parseable, PHP_URL_FRAGMENT);
-
-        return $path.($query ? '?'.$query : '').($fragment ? '#'.$fragment : '');
+        return Url::qualify($url, $base_url);
     }
 
     /**
@@ -443,116 +361,12 @@ class ModularPageRepository implements ModularPageRepositoryContract
 
     public function componentClasses($components): array
     {
-        foreach ($components as $componentName => $component) {
-            // Establishing final arrays so they will always exist
-            $components[$componentName]['component']['containerClass'] = [];
-            $components[$componentName]['component']['backgroundClass'] = [];
-            $components[$componentName]['component']['componentClass'] = [];
-
-            if (!empty($component['component']['containerClass'])) {
-                array_push($components[$componentName]['component']['containerClass'], $component['component']['containerClass']);
-            }
-
-            if (!empty($component['component']['backgroundClass'])) {
-                array_push($components[$componentName]['component']['backgroundClass'], $component['component']['backgroundClass']);
-            }
-
-            if (!empty($component['component']['componentClass'])) {
-                array_push($components[$componentName]['component']['componentClass'], $component['component']['componentClass']);
-            }
-
-            // containerClass => filename
-            if (!empty($component['component']['filename'])) {
-                array_push($components[$componentName]['component']['containerClass'], $component['component']['filename']);
-            }
-
-            // containerClass => columnSpan
-            if (!empty($component['component']['filename']) && $component['component']['filename'] != 'hero') {
-                if (!empty($component['component']['columnSpan'])) {
-                    // Inject the column span class
-                    array_push($components[$componentName]['component']['containerClass'], 'px-4', 'mt:colspan-'.$component['component']['columnSpan']);
-                } elseif (!empty($component['component']['filename']) && strpos($component['component']['filename'], 'column') !== false) {
-                    // Inject the column span class
-                    array_push($components[$componentName]['component']['containerClass'], 'px-4', 'mt:colspan-6');
-                } else {
-                    // Default width
-                    array_push($components[$componentName]['component']['containerClass'], 'px-container');
-                }
-            }
-
-            // Collect all legacy class names
-            $classes = trim(($component['component']['sectionClass'] ?? '').' '.($component['component']['componentClass'] ?? '').' '.($component['component']['classes'] ?? ''));
-
-            // Group the classes based on the container they will be applied to
-            // Set backgroundClass, containerClass, componentClass
-            if ($classes !== '') {
-                $classes = explode(' ', $classes);
-
-                foreach ($classes as $class) {
-                    if (strpos($class, 'bg-') !== false) {
-                        // backgroundClass
-                        $components[$componentName]['component']['backgroundClass'][] = $class;
-                    } elseif (
-                        strpos($class, 'my-') !== false |
-                        strpos($class, 'mt-') !== false |
-                        strpos($class, 'mb-') !== false |
-                        strpos($class, 'end') !== false |
-                        strpos($class, 'left') !== false |
-                        strpos($class, 'right') !== false |
-                        strpos($class, 'order-') !== false
-                    ) {
-                        // containerClass
-                        array_push($components[$componentName]['component']['containerClass'], $class);
-                    } else {
-                        // componentClass
-                        $components[$componentName]['component']['componentClass'][] = $class;
-                    }
-                }
-            }
-
-            // Default background image positioning classes, won't overwrite existing backgroundClass values
-            if (!empty($component['component']['backgroundImageUrl']) && empty($component['component']['backgroundClass'])) {
-                $components[$componentName]['component']['backgroundClass'] = ['bg-cover', 'bg-top'];
-            }
-
-            // Section gutters, bottom padding
-            // - No gutter if component uses margin-bottom class
-            // - No gutter on heading component
-            if (!empty($components[$componentName]['component']['containerClass']) && empty(preg_grep('/mb-/', $components[$componentName]['component']['containerClass']))
-                && !Str::contains($componentName, 'heading') && !Str::contains($componentName, 'hero')
-            ) {
-                array_push($components[$componentName]['component']['containerClass'], 'mb-gutter');
-            }
-
-            // Implode party, assign all classes to their respective container
-            $components[$componentName]['component']['containerClass'] = is_array($components[$componentName]['component']['containerClass']) ? trim(implode(' ', $components[$componentName]['component']['containerClass'])) : '';
-            $components[$componentName]['component']['backgroundClass'] = is_array($components[$componentName]['component']['backgroundClass']) ? trim(implode(' ', $components[$componentName]['component']['backgroundClass'])) : '';
-            $components[$componentName]['component']['componentClass'] = is_array($components[$componentName]['component']['componentClass']) ? trim(implode(' ', $components[$componentName]['component']['componentClass'])) : '';
-        }
-
-        return $components;
+        return $this->styles->applyClasses($components);
     }
 
     public function componentStyles($components): array
     {
-        $expected_styles = [
-            'backgroundImageUrl',
-        ];
-
-        foreach ($components as $componentName => $component) {
-            if (!empty($component['component']['backgroundImageUrl'])) {
-                $components[$componentName]['component']['backgroundImageUrl'] = "style=\"background-image:url('".$component['component']['backgroundImageUrl']."');\"";
-            }
-
-            // Forcing a space delimeter
-            foreach ($component['component'] as $option => $style) {
-                if (in_array($option, $expected_styles)) {
-                    $styles[$componentName][] = $style;
-                }
-            }
-        }
-
-        return $components;
+        return $this->styles->applyStyles($components);
     }
 
     /**
