@@ -70,6 +70,20 @@ final class CmsWebhookTest extends TestCase
         Queue::assertPushed(SyncContentJob::class, function (SyncContentJob $job) {
             return $job->event === 'news.updated' && $job->payload['id'] === 9001;
         });
+
+        // Bulk site rebuild event
+        $siteBody = json_encode(['event' => 'site.updated', 'site_id' => 1696]);
+        $siteSig = 'sha256='.hash_hmac('sha256', (string) $siteBody, $this->secret);
+
+        $siteResponse = $this->call('POST', '/_cms/sync', [], [], [], [
+            'CONTENT_TYPE' => 'application/json',
+            'HTTP_X_WEBHOOK_SIGNATURE' => $siteSig,
+        ], (string) $siteBody);
+
+        $siteResponse->assertStatus(202);
+        Queue::assertPushed(SyncContentJob::class, function (SyncContentJob $job) {
+            return $job->event === 'site.updated' && $job->payload['site_id'] === 1696;
+        });
     }
 
     #[Test]
