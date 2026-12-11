@@ -44,7 +44,7 @@
     @endif
 </header>
 
-<div id="panel" @class(['site-theme', $base['layout_config']['page_class'] ?? ''])>
+<main id="panel" @class(['site-theme', $base['layout_config']['page_class'] ?? ''])>
     @yield('top')
 
     @if(!empty($base['hero']) && (!empty($base['hero']['component']['heroPlacement']) && $base['hero']['component']['heroPlacement'] != 'contained'))
@@ -56,7 +56,7 @@
     <div class="layout mb-8 {{ (in_array($base['page']['controller'], config('base.full_width_controllers'))) ? 'layout--full-width' : 'layout--left-menu  max-w-[75em] mx-auto mt:flex' }}">
         @include('partials.nav-left')
 
-        <main class="content-area mx-auto w-full {{ $base['show_site_menu'] === true ? 'max-w-[900px]' : 'max-w-[75rem]' }} {{ (in_array($base['page']['controller'], config('base.full_width_controllers'))) ? ' max-w-full' : '' }}" tabindex="-1">
+        <div class="content-area mx-auto w-full {{ $base['show_site_menu'] === true ? 'max-w-[900px]' : 'max-w-[75rem]' }} {{ (in_array($base['page']['controller'], config('base.full_width_controllers'))) ? ' max-w-full' : '' }}" tabindex="-1">
 
             @if(!empty($base['hero']) && (!empty($base['hero']['component']['heroPlacement']) && $base['hero']['component']['heroPlacement'] === 'contained'))
                 @if(($base['hero']['component']['heroLayout'] ?? '') === 'carousel')
@@ -75,11 +75,11 @@
 
                 @include('partials.component-loop')
             </div>
-        </main>
+        </div>
     </div>
 
     @yield('bottom')
-</div>
+</main>
 
 <footer>
     @if(!empty($base['social']))
