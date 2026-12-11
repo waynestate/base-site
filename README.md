@@ -54,7 +54,9 @@ Assets are built with [Vite](https://vitejs.dev/) (`vite.config.mjs`) into `publ
 * `make buildproduction`: production build
 * `make watch`: polling rebuild (works on Docker volumes) when SCSS, JS, Blade, factories or `tailwind.config.js` change. There is no dev server or hot reload.
 
-Each build first runs `scripts/prepare-assets.mjs`, which generates the header/footer/error Blade files, links `public/_static` and, outside production builds, installs the git hook.
+Each build first runs `scripts/prepare-assets.mjs`, which generates the header/footer/error Blade files. `make install` also links `public/_static` to `storage/app/public` (`php artisan storage:link`).
+
+Git hooks run from the repo's `hooks/` folder: `make install` sets `git config core.hooksPath hooks`. Git then stops looking in `.git/hooks`, so any personal hooks there no longer run.
 
 Styles go through Dart Sass first and then PostCSS (Tailwind + autoprefixer, see `postcss.config.js`). So Sass modules (`@use`, mixins) resolve before Tailwind runs, and `@apply` keeps working in the same files. `resources/scss` is a Sass load path, so any partial can `@use 'utilities/colors'` without a relative path.
 

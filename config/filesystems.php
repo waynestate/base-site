@@ -9,4 +9,8 @@ return [
         ],
     ],
 
+    'links' => [
+        public_path('_static') => storage_path('app/public'),
+    ],
+
 ];
