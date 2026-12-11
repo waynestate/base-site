@@ -8,7 +8,7 @@
     "predevelopment": "node scripts/prepare-assets.mjs",
     "development": "vite build",
     "prod": "npm run production",
-    "preproduction": "node scripts/prepare-assets.mjs --production",
+    "preproduction": "node scripts/prepare-assets.mjs",
     "production": "vite build",
     "prewatch": "node scripts/prepare-assets.mjs",
     "watch": "vite build --watch",

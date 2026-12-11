@@ -7,7 +7,7 @@ DOTENV := .env
 
 # Tasks
 all: install
-install: npm composerinstall generatekey
+install: npm composerinstall generatekey storagelink githooks
 update: npmupdate composerupdate
 status: npmcheck
 build: vitedev
@@ -21,6 +21,12 @@ npm: $(NPMFILE)
 
 generatekey: $(DOTENV)
 	php artisan key:generate
+
+storagelink: $(COMPOSERFILE)
+	php artisan storage:link
+
+githooks:
+	git config core.hooksPath hooks
 
 composerinstall: $(COMPOSERFILE)
 	composer update --lock --prefer-dist --no-interaction

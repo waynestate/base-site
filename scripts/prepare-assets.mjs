@@ -1,9 +1,7 @@
 import fs from 'node:fs';
-import path from 'node:path';
 
-// Runs before each Vite build. These steps write into resources/, so doing them
-// inside Vite would retrigger `vite build --watch` in a loop.
-const isProduction = process.argv.includes('--production');
+// Runs before each Vite build. These files are written into resources/, so doing
+// it inside Vite would retrigger `vite build --watch` in a loop.
 
 // Copy the header, footer and error pages from their packages into Blade views.
 const copies = {
@@ -23,20 +21,3 @@ for (const [from, to] of Object.entries(copies)) {
 const footerPath = 'resources/views/components/footer.blade.php';
 const footer = fs.readFileSync(footerPath, 'utf8');
 fs.writeFileSync(footerPath, footer.replace(/2\d{3}/g, "{{ date('Y') }}"));
-
-// Install the pre-commit hook for local development. In a git worktree .git is a
-// file and the hooks are shared with the main checkout, so skip it there.
-if (!isProduction && fs.statSync('.git', { throwIfNoEntry: false })?.isDirectory()) {
-    fs.mkdirSync('.git/hooks', { recursive: true });
-    fs.copyFileSync('hooks/pre-commit', '.git/hooks/pre-commit', fs.constants.COPYFILE_FICLONE);
-}
-
-// Link public/_static to storage/app/public.
-try {
-    fs.symlinkSync(path.resolve('storage/app/public'), path.resolve('public/_static'), 'dir');
-    console.log('Linked public/_static to storage/app/public.');
-} catch (err) {
-    if (err.code !== 'EEXIST') {
-        throw err;
-    }
-}
