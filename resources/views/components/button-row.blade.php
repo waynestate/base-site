@@ -14,6 +14,7 @@
         'green-gradient' => '--green-gradient',
         'gold' => '--gold',
         'gold-gradient' => '--gold-gradient',
+        'image' => '--image'
     ];
     $buttonClass = '';
     foreach ($data as $key => $button) {

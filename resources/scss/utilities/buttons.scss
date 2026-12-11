@@ -8,21 +8,22 @@ $gold-gradient-btn-bg: radial-gradient(200% 100% at 50% 100%, colors.$gold-500, 
     $color: colors.$green-700,
     $background-color: colors.$gray-200,
     $background-color-hover: colors.$gray-100,
-    $text-align: center,
-    $font-size: type.$text-sm
+    $font-size: inherit,
+    $text-align: center
 ) {
     margin-bottom: 0.5rem;
     padding: 0.7rem 1rem;
     border-radius: 0.25rem;
     font-weight: 700;
     line-height: 1.25;
-    display: inline-grid;
-    align-items: center;
     transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
     text-align: $text-align;
-    font-size: $font-size;
+    font-size: 90%;
     color: $color;
     background-color: $background-color;
+    display: inline-grid;
+    justify-content: center;
+    column-gap: 0.2rem;
 
     &:hover {
         background-color: $background-color-hover;
@@ -34,8 +35,7 @@ $gold-gradient-btn-bg: radial-gradient(200% 100% at 50% 100%, colors.$gold-500, 
         $color: colors.$white,
         $background-color: colors.$green,
         $background-color-hover: colors.$green-600,
-        $text-align: center,
-        $font-size: type.$text-sm
+        $font-size: 90%
     );
 }
 
@@ -49,7 +49,6 @@ $gold-gradient-btn-bg: radial-gradient(200% 100% at 50% 100%, colors.$gold-500, 
     @include button-base(
         $background-color: colors.$gold-300,
         $background-color-hover: colors.$gold-200,
-        $text-align: center,
         $font-size: type.$text-sm
     );
 }

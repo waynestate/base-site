@@ -1,6 +1,7 @@
-@use '../utilities/buttons' as buttons;
-@use '../utilities/colors' as colors;
-@use '../utilities/type' as type;
+@use '../utilities/buttons';
+@use '../utilities/colors';
+@use '../utilities/type';
+@use '../utilities/external';
 
 /* CMS buttons */
 .green-button {
@@ -23,16 +24,15 @@
     background-image: buttons.$gold-gradient-btn-bg;
 }
 
-/* Buttons with BEM */
+/* Buttons */
 .button {
-    @include buttons.button-base(
-        $text-align: center
-    );
+    @include buttons.button-base;
 
     /* Replaces .button--icon-one-line, .button--two-line */
     &:has(img),
     &:has(.button__excerpt) {
         text-align: left;
+        justify-content: start;
 
         & .button__title {
             font-size: type.$text-lg;
@@ -41,6 +41,8 @@
         & .button__excerpt {
             font-size: type.$text-xs;
             font-weight: normal;
+            grid-row: 2;
+            grid-column: span 2;
         }
 
         & .button__image {
@@ -55,7 +57,6 @@
 
     /* Replaces .button--icon-one-line */
     &:has(img) {
-        grid-template-columns: fit-content(2.5rem) 1fr;
         grid-template-rows: min-content min-content;
         column-gap: 0.5rem;
 
@@ -106,25 +107,79 @@
         }
     }
 
+    &.button--image:has(img) {
+        padding: 0;
+        display: block;
+        position: relative;
+        overflow: hidden;
+
+        .button__image {
+            width: 100%;
+            margin: 0;
+        }
+
+        .button__overlay {
+            position: absolute;
+            inset: 0;
+        }
+    }
+
     &--large {
         padding-block: 1rem;
-        font-size: type.$text-base;
+        font-size: type.$text-lg;
     }
-}
-
-.content a[class*="button"] {
-    @apply no-underline cursor-pointer;
 }
 
 /* Overrides for button class modifiers without circular dependencies */
 .content a[class*="text-base"] {
-    @apply text-base !important;
+    font-size: 1rem !important;
 }
 
 .content a[class*="text-lg"] {
-    @apply text-lg !important;
+    font-size: 1.125rem !important;
 }
 
 .content a[class*="text-xl"] {
-    @apply text-xl !important;
+    font-size: 1.25rem !important;
+}
+
+/* Buttons with an external link icon */
+[class*="button"].external {
+    align-items: center;
+    column-gap: 0.3em;
+
+    &::after {
+        @extend %external-icon;
+        bottom: -0.25em;
+        position: relative;
+        align-self: start;
+    }
+
+    &.button--image {
+        &::after {
+            position: absolute;
+            top: 0.2rem;
+            right: 0.2rem;
+            left: unset;
+            font-size: 1rem;
+        }
+    }
+
+    &:has(.button__title) {
+        &::after {
+            display: none;
+        }
+
+        .button__title {
+            display: inline-grid;
+            column-gap: 0.3em;
+
+            &::after {
+                @extend %external-icon;
+
+                bottom: -0.25em;
+                position: relative;
+            }
+        }
+    }
 }

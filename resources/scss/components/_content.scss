@@ -1,5 +1,7 @@
 /* Content returning from CMS */
+
 .content {
+    /* List styles */
     ul {
         @apply list-disc;
     }
@@ -56,18 +58,32 @@
         @apply mb-0;
     }
 
-    /* Tailwind preflight sets images to block */
+    /* Images - Tailwind preflight sets images to block  */
     img {
         @apply inline;
     }
 
-    /*
-    TODO wtf stylelint
-    Do not rearrange any of this link and heading link css
-    Underline all content links
-    */
+    /* Do not rearrange link and heading link css */
+    /* Underline all content links */
     a {
         @apply underline;
+    }
+
+    a[class*="button"] {
+        @apply no-underline cursor-pointer;
+    }
+
+    /* External link icon */
+    a[class=external] {
+        text-decoration-inset: 0 -0.95em;
+        display: inline-grid;
+        column-gap: 0.25em;
+        margin-right: 0.15em;
+        align-items: center;
+
+        &::after {
+            @extend %external-icon;
+        }
     }
 
     /* Bottom border instead of underline all heading links */
@@ -80,31 +96,11 @@
         a {
             @apply no-underline border-b border-green;
         }
-
-        /* Prevent users from having gold text */
-        &.text-gold {
-            @apply text-black;
-        }
     }
 
     a:hover,
     a:focus {
         @apply no-underline;
-    }
-
-    h1 a:hover,
-    h1 a:focus,
-    h2 a:hover,
-    h2 a:focus,
-    h3 a:hover,
-    h3 a:focus,
-    h4 a:hover,
-    h4 a:focus,
-    h5 a:hover,
-    h5 a:focus,
-    h6 a:hover,
-    h6 a:focus {
-        @apply border-0;
     }
 
     blockquote {

@@ -128,8 +128,7 @@ class ComponentButtonsController extends Controller
                 ],
             ],
             'button_row_1' => [
-                'data' => app(Button::class)->create(3, false, [
-                ]),
+                'data' => app(Button::class)->create(3, false),
                 'component' => [
                     'heading' => 'Default button row',
                     'filename' => 'button-row',
