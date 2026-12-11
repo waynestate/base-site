@@ -60,17 +60,18 @@
 
     /* Images - Tailwind preflight sets images to block  */
     img {
-        @apply inline;
+        display: inline;
     }
 
     /* Do not rearrange link and heading link css */
     /* Underline all content links */
     a {
-        @apply underline;
+        text-decoration: unerline;
     }
 
     a[class*="button"] {
-        @apply no-underline cursor-pointer;
+        cursor: pointer;
+        text-decoration: none;
     }
 
     /* External link icon */

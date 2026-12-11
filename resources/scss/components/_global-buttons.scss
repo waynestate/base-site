@@ -137,10 +137,6 @@
 
     &::after {
         @extend %external-icon;
-
-        bottom: -0.25em;
-        position: relative;
-        align-self: start;
     }
 
     &.button--image {
