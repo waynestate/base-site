@@ -903,10 +903,11 @@ final class ModularPageRepositoryTest extends TestCase
             ->with(2, Mockery::any(), Mockery::any(), Mockery::any(), Mockery::any())
             ->andReturn(['events' => []]);
 
+        $this->app->instance(ArticleRepositoryContract::class, $articleRepo);
+        $this->app->instance(EventRepositoryContract::class, $eventRepo);
+
         $components = app(ModularPageRepository::class, [
             'wsuApi' => $wsuApi,
-            'article' => $articleRepo,
-            'event' => $eventRepo,
         ])->getModularComponents($data);
 
         // 1. Weekly-hours (visibility: always) should be present and contain the component array in its data list
@@ -1285,9 +1286,10 @@ final class ModularPageRepositoryTest extends TestCase
             ],
         ]);
 
+        $this->app->instance(ProfileRepositoryContract::class, $profileRepo);
+
         $components = app(ModularPageRepository::class, [
             'wsuApi' => $wsuApi,
-            'profile' => $profileRepo,
         ])->getModularComponents($data);
 
         $this->assertArrayHasKey('profile-listing-1', $components);
@@ -1338,9 +1340,10 @@ final class ModularPageRepositoryTest extends TestCase
             ],
         ]);
 
+        $this->app->instance(ProfileRepositoryContract::class, $profileRepo);
+
         $components = app(ModularPageRepository::class, [
             'wsuApi' => $wsuApi,
-            'profile' => $profileRepo,
         ])->getModularComponents($data);
 
         $this->assertCount(2, $components['profile-listing']['data']);
@@ -1387,9 +1390,10 @@ final class ModularPageRepositoryTest extends TestCase
             ],
         ]);
 
+        $this->app->instance(ProfileRepositoryContract::class, $profileRepo);
+
         $components = app(ModularPageRepository::class, [
             'wsuApi' => $wsuApi,
-            'profile' => $profileRepo,
         ])->getModularComponents($data);
 
         $this->assertEquals('directory', $components['directory-1']['component']['filename']);
@@ -1428,9 +1432,10 @@ final class ModularPageRepositoryTest extends TestCase
             ],
         ]);
 
+        $this->app->instance(ProfileRepositoryContract::class, $profileRepo);
+
         $components = app(ModularPageRepository::class, [
             'wsuApi' => $wsuApi,
-            'profile' => $profileRepo,
         ])->getModularComponents($data);
 
         $this->assertArrayHasKey('Staff', $components['directory']['data']);
@@ -1481,9 +1486,10 @@ final class ModularPageRepositoryTest extends TestCase
             ],
         ]);
 
+        $this->app->instance(ProfileRepositoryContract::class, $profileRepo);
+
         $components = app(ModularPageRepository::class, [
             'wsuApi' => $wsuApi,
-            'profile' => $profileRepo,
         ])->getModularComponents($data);
 
         // First contact table has scoped anchors and custom table options

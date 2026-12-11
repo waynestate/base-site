@@ -2,10 +2,13 @@
 
 namespace App\Repositories;
 
+use App\ModularComponents\EventsComponent;
+use App\ModularComponents\ModularComponent;
+use App\ModularComponents\NewsAndEventsComponent;
+use App\ModularComponents\NewsComponent;
+use App\ModularComponents\ProfileComponent;
+use App\ModularComponents\StaticComponent;
 use Contracts\Repositories\ModularPageRepositoryContract;
-use Contracts\Repositories\EventRepositoryContract;
-use Contracts\Repositories\ArticleRepositoryContract;
-use Contracts\Repositories\ProfileRepositoryContract;
 use Illuminate\Cache\Repository;
 use Illuminate\Support\Str;
 use Waynestate\Api\Connector;
@@ -18,6 +21,32 @@ class ModularPageRepository implements ModularPageRepositoryContract
     use StaleCache;
     use FiltersExpiredItems;
 
+    /**
+     * Map of non-promo modular component filenames to their resolver classes.
+     * Any component not listed here is resolved from CMS promotions.
+     *
+     * @var array<string, class-string<ModularComponent>>
+     */
+    protected array $componentHandlers = [
+        'events-column' => EventsComponent::class,
+        'events-featured-column' => EventsComponent::class,
+        'events-row' => EventsComponent::class,
+        'events-featured-row' => EventsComponent::class,
+        'news-column' => NewsComponent::class,
+        'news-featured-column' => NewsComponent::class,
+        'news-row' => NewsComponent::class,
+        'news-and-events' => NewsAndEventsComponent::class,
+        'news-and-events-row' => NewsAndEventsComponent::class,
+        'profile-listing' => ProfileComponent::class,
+        'directory' => ProfileComponent::class,
+        'contact-tables' => ProfileComponent::class,
+        'page-content' => StaticComponent::class,
+        'page-content-row' => StaticComponent::class,
+        'page-content-column' => StaticComponent::class,
+        'heading' => StaticComponent::class,
+        'page-config' => StaticComponent::class,
+    ];
+
     /** @var Connector */
     protected $wsuApi;
 
@@ -27,40 +56,17 @@ class ModularPageRepository implements ModularPageRepositoryContract
     /** @var Repository */
     protected $cache;
 
-    /** @var ArticleRepositoryContract */
-    protected $article;
-
-    /** @var EventRepositoryContract */
-    protected $event;
-
-    /** @var ProfileRepositoryContract */
-    protected $profile;
-
     /**
      * Construct the repository.
-     *
-     * @param Connector $wsuApi
-     * @param ParsePromos $parsePromos
-     * @param Repository $cache
-     * @param ArticleRepositoryContract $article
-     * @param EventRepositoryContract $event
-     * @param ProfileRepositoryContract $profile
-     *
      */
     public function __construct(
         Connector $wsuApi,
         ParsePromos $parsePromos,
-        Repository $cache,
-        ArticleRepositoryContract $article,
-        EventRepositoryContract $event,
-        ProfileRepositoryContract $profile
+        Repository $cache
     ) {
         $this->wsuApi = $wsuApi;
         $this->parsePromos = $parsePromos;
         $this->cache = $cache;
-        $this->article = $article;
-        $this->event = $event;
-        $this->profile = $profile;
     }
 
     /**
@@ -163,9 +169,8 @@ class ModularPageRepository implements ModularPageRepositoryContract
                     $components[$name]['filename'] = preg_replace('/-\d+$/', '', $name);
                 }
 
-                // Build the parsePromos group_reference and group config
-                // Exclude news, events, and profile component IDs
-                if (!Str::contains($name, ['events', 'news']) && !$this->isProfileComponent($components[$name]['filename'] ?? '') && !empty($components[$name]['id'])) {
+                // Build the parsePromos group_reference and group config for promo-backed components
+                if ($this->handlerFor($components[$name]['filename'] ?? '') === null && !empty($components[$name]['id'])) {
                     $group_reference[$components[$name]['id']] = $name;
                     if (!empty($components[$name]['config'])) {
                         $group_config[$name] = $components[$name]['config'];
@@ -349,111 +354,10 @@ class ModularPageRepository implements ModularPageRepositoryContract
         $modularComponents = [];
 
         foreach ($components['components'] as $name => $component) {
-            if (Str::contains($name, 'events') || Str::contains($name, 'news')) {
-                if (Str::contains($name, 'events')) {
-                    $components['components'][$name]['id'] = $component['events_id'] ?? $component['id'] ?? $base['site']['id'];
+            $handlerClass = $this->handlerFor($component['filename'] ?? '');
 
-                    // Restrict events row to 3 items
-                    if (Str::contains($name, 'events-row') && !Str::contains($name, 'featured-events-row')) {
-                        $limit = $components['components'][$name]['limit'] ?? 3;
-                    } else {
-                        $limit = $components['components'][$name]['limit'] ?? 4;
-                    }
-
-                    // Use full listing if the name contains featured, or events-row
-                    // TODO Find better naming convention
-                    if (!Str::contains($name, 'featured') && (Str::contains($name, 'column') || Str::contains($name, 'news-and-events'))) {
-                        $events = $this->event->getEvents(
-                            $components['components'][$name]['id'] ?? $base['site']['id'],
-                            $limit,
-                            audience_id: $components['components'][$name]['audience_id'] ?? null,
-                            is_featured: $components['components'][$name]['is_featured'] ?? null,
-                            featured_images_only: $components['components'][$name]['featured_images_only'] ?? null,
-                        );
-                    } else {
-                        $events = $this->event->getEventsFullListing(
-                            $components['components'][$name]['id'] ?? $base['site']['id'],
-                            $limit,
-                            audience_id: $components['components'][$name]['audience_id'] ?? null,
-                            is_featured: $components['components'][$name]['is_featured'] ?? null,
-                            featured_images_only: $components['components'][$name]['featured_images_only'] ?? null,
-                        );
-                    }
-
-                    // Special data structure for news-and-events component
-                    if (Str::contains($name, 'news-and-events')) {
-                        $modularComponents[$name]['data']['events'] = $events['events'] ?? [];
-                    } else {
-                        $modularComponents[$name]['data'] = $events['events'] ?? [];
-                    }
-
-                    // Provide a default Events heading
-                    if (!array_key_exists('heading', $component)) {
-                        $components['components'][$name]['heading'] = 'Events';
-                    }
-
-                    // Assign the component data
-                    $modularComponents[$name]['component'] = $components['components'][$name];
-
-                    // Set featured events default columns
-                    if (Str::contains($name, 'events-featured-row')) {
-                        if (empty($components['components'][$name]['columns'])) {
-                            $modularComponents[$name]['component']['columns'] = 4;
-                        }
-                    }
-
-                    // Set the calendar link
-                    if (empty($modularComponents[$name]['component']['cal_name']) && !empty($base['site']['events']['path'])) {
-                        $modularComponents[$name]['component']['cal_name'] = $base['site']['events']['path'];
-                    }
-                }
-                if (Str::contains($name, 'news')) {
-                    $components['components'][$name]['id'] = $component['news_id'] ?? $component['id'] ?? $base['site']['news']['application_id'];
-                    $limit = $component['limit'] ?? 4;
-
-                    // Set the news route
-                    $components['components'][$name]['news_route'] = $component['news_route'] ?? config('base.news_listing_route');
-
-                    // Use featured news
-                    if (!empty($component['featured']) && $component['featured'] === true) {
-                        $articles = $this->article->listing($components['components'][$name]['id'], 50, 1, $component['topics'] ?? []);
-                        $articles['articles']['data'] = collect($articles['articles']['data'])->filter(function ($article) {
-                            return !empty($article['featured']['featured']) && $article['featured']['featured'] === 1;
-                        })->take($limit)->toArray();
-                    } else {
-                        $articles = $this->article->listing($components['components'][$name]['id'], $limit, 1, $component['topics'] ?? []);
-                    }
-
-                    // Special data structure for news-and-events component
-                    if (Str::contains($name, 'news-and-events')) {
-                        $modularComponents[$name]['data']['news'] = $articles['articles']['data'] ?? [];
-                    } else {
-                        $modularComponents[$name]['data'] = $articles['articles']['data'] ?? [];
-                    }
-
-                    // Provide a default News heading
-                    if (!array_key_exists('heading', $component)) {
-                        $components['components'][$name]['heading'] = 'News';
-                    }
-
-                    // Assign the component data
-                    $modularComponents[$name]['component'] = $components['components'][$name];
-                    $modularComponents[$name]['meta'] = $articles['articles']['meta'] ?? [];
-
-                    if (Str::startsWith($name, 'news-and-events')) {
-                        // Clear any set heading
-                        // Headings are set in the component blade
-                        $modularComponents[$name]['component']['heading'] = '';
-                    }
-                }
-            } elseif ($this->isProfileComponent($component['filename'] ?? '')) {
-                $modularComponents[$name] = $this->configureProfileComponent($name, $component, $base);
-            } elseif (Str::startsWith($name, 'page-content') || Str::startsWith($name, 'heading') || Str::contains($name, 'page-config')) {
-                // If there's JSON but no news, events or promo data, assign the component array as data
-                // Page-content and heading components
-                $modularComponents[$name]['data'][] = $components['components'][$name] ?? [];
-                $modularComponents[$name]['component'] = $components['components'][$name] ?? [];
-                unset($modularComponents[$name]['component']['heading']);
+            if ($handlerClass !== null) {
+                $modularComponents[$name] = app($handlerClass)->resolve($name, $component, $base);
             } else {
                 $modularComponents[$name]['data'] = $promos[$name]['data'] ?? [];
                 $modularComponents[$name]['component'] = $component;
@@ -479,106 +383,13 @@ class ModularPageRepository implements ModularPageRepositoryContract
     }
 
     /**
-     * Determine whether a modular component filename is one of the profile components.
+     * Look up the custom component class for a given component filename, or null for promo-backed components.
+     *
+     * @return class-string<ModularComponent>|null
      */
-    protected function isProfileComponent(string $filename): bool
+    protected function handlerFor(string $filename): ?string
     {
-        return in_array($filename, ['profile-listing', 'directory', 'contact-tables'], true);
-    }
-
-    /**
-     * Resolve profile data and per-component options for profile-listing, directory, and contact-tables components.
-     */
-    protected function configureProfileComponent(string $name, array $component, array $base): array
-    {
-        $site_id = (int) ($component['site_id'] ?? (!empty(config('base.profile.site_id')) ? config('base.profile.site_id') : ($base['site']['id'] ?? 0)));
-        $subsite_folder = $base['site']['subsite-folder'] ?? null;
-
-        $group_id = array_key_exists('group_id', $component)
-            ? ($component['group_id'] !== null && $component['group_id'] !== '' ? (string) $component['group_id'] : null)
-            : config('base.profile.group_id');
-        $group_id = $group_id !== null ? (string) $group_id : null;
-
-        $profiles_by_accessid = $component['profiles_by_accessid'] ?? config('base.profile.profiles_by_accessid');
-
-        if (array_key_exists('columns', $component)) {
-            if (is_numeric($component['columns']) && (int) $component['columns'] >= 1 && (int) $component['columns'] <= 4) {
-                $component['columns'] = (int) $component['columns'];
-            } else {
-                $component['columns'] = (int) config('base.profile.columns', 4);
-            }
-        }
-
-        $filename = $component['filename'] ?? '';
-
-        if ($filename === 'profile-listing') {
-            if ($group_id !== null) {
-                $group_ids = $group_id;
-            } else {
-                $dropdown_groups = $this->profile->getDropdownOfGroups($site_id, null);
-                $group_ids = $this->profile->getGroupIds(null, null, $dropdown_groups['dropdown_groups'] ?? []);
-            }
-
-            $result = $this->profile->getProfiles($site_id, $group_ids, $subsite_folder);
-
-            if (!empty($profiles_by_accessid) && !empty($result['profiles'])) {
-                $result['profiles'] = $this->profile->orderProfilesById($result['profiles'], $profiles_by_accessid);
-            }
-
-            return [
-                'data' => $result['profiles'] ?? [],
-                'component' => $component,
-            ];
-        }
-
-        $result = $this->getGroupedProfiles($site_id, $group_id, $subsite_folder, $profiles_by_accessid);
-
-        if ($filename === 'directory') {
-            return [
-                'data' => $result['profiles'] ?? [],
-                'component' => $component,
-            ];
-        }
-
-        // contact-tables
-        $slug = Str::slug($name);
-        $component['toc_id'] = $slug.'-contents';
-
-        $toc = $component['table_of_contents'] ?? config('base.profile.table_of_contents');
-        if ($toc === 'hide' || empty($result['profiles'])) {
-            $component['anchors'] = [];
-        } else {
-            $anchors = [];
-            foreach (array_keys($result['profiles']) as $group_name) {
-                $anchors[$group_name] = $slug.'-'.Str::slug((string) $group_name);
-            }
-            $component['anchors'] = $anchors;
-        }
-
-        return [
-            'data' => $result['profiles'] ?? [],
-            'component' => $component,
-        ];
-    }
-
-    /**
-     * Fetch profiles grouped by department, optionally ordered by group IDs and AccessIDs.
-     */
-    protected function getGroupedProfiles(int $site_id, ?string $group_id, ?string $subsite_folder, ?string $profiles_by_accessid): array
-    {
-        if (!empty($group_id)) {
-            $result = $this->profile->getProfilesByGroupOrder($site_id, $group_id, $subsite_folder);
-        } else {
-            $result = $this->profile->getProfilesByGroup($site_id, $subsite_folder);
-        }
-
-        if (!empty($profiles_by_accessid) && !empty($result['profiles'])) {
-            foreach ($result['profiles'] as $department_name => $department) {
-                $result['profiles'][$department_name] = $this->profile->orderProfilesById($department, $profiles_by_accessid);
-            }
-        }
-
-        return $result;
+        return $this->componentHandlers[$filename] ?? null;
     }
 
     public function adjustPromoData($data, $component): array
