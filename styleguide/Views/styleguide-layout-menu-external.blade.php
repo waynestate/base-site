@@ -18,7 +18,6 @@
                     column-gap: 1.5rem;
                     row-gap: 1rem;
                     align-items: start;
-                    font-size: 20px;
         ">
 <a href="#standard-button" class="button external">Standard button</a>
 <pre>{!! htmlspecialchars('<a href="#" class="button external">My button</a>') !!}</pre>

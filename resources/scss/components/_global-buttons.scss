@@ -130,19 +130,6 @@
     }
 }
 
-/* Overrides for button class modifiers without circular dependencies */
-.content a[class*="text-base"] {
-    font-size: 1rem !important;
-}
-
-.content a[class*="text-lg"] {
-    font-size: 1.125rem !important;
-}
-
-.content a[class*="text-xl"] {
-    font-size: 1.25rem !important;
-}
-
 /* Buttons with an external link icon */
 [class*="button"].external {
     align-items: center;
@@ -150,6 +137,7 @@
 
     &::after {
         @extend %external-icon;
+
         bottom: -0.25em;
         position: relative;
         align-self: start;

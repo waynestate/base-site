@@ -1,7 +1,6 @@
 /* Combination of normalize and tailwind resets */
 @tailwind base;
 @tailwind components;
-@tailwind utilities;
 
 @import "~mediabox/dist/mediabox";
 @import "~flickity/dist/flickity";
@@ -46,3 +45,6 @@
 
 /* Site specific */
 @import "site-specific/theme";
+
+/* Do not move, must be last */
+@tailwind utilities;
