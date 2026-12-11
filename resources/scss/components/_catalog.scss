@@ -1,10 +1,76 @@
 .catalog {
+    /* Catalog-flex */
     &__flex {
         @apply flex flex-wrap justify-center;
 
         > a,
         > div {
             @apply w-1/2 lg:w-1/4;
+        }
+    }
+
+    /* Catalog */
+    &__grid {
+        @apply grid items-start;
+
+        gap: 1.3em;
+        grid-template-columns: repeat(auto-fit, minmax(200px, max-content));
+
+        font-size: var(--text-sm);
+
+        @screen lg {
+            font-size: var(--text-md);
+        }
+    }
+
+    &--gradient-overlay {
+        grid-template-columns: repeat(auto-fit, minmax(200px, max-content));
+    }
+
+    &--cols-1 {
+        grid-template-columns: 1fr;
+        row-gap: 1.5em;
+    }
+
+    &--cols-2 {
+        gap: 2.5em;
+
+        @screen sm {
+            @apply grid-cols-2;
+        }
+    }
+
+    &--cols-3 {
+        gap: 2rem;
+
+        @screen xl {
+            @apply grid-cols-3;
+        }
+    }
+
+    &--cols-4 {
+        gap: 1rem;
+
+        .promo--grid-item {
+            &.promo--gradient-overlay .promo__content {
+                padding: 0.75em;
+            }
+
+            .promo__title {
+                font-size: var(--text-sm);
+            }
+
+            .promo__excerpt {
+                font-size: var(--text-xs);
+            }
+
+            .promo__description {
+                font-size: var(--text-xs);
+            }
+        }
+
+        @screen 2xl {
+            @apply grid-cols-4;
         }
     }
 }
