@@ -1,5 +1,5 @@
 # Configuration
-YARNFILE := package.json
+NPMFILE := package.json
 COMPOSERFILE := composer.json
 VITEFILE := vite.config.mjs
 DEPLOY := Envoy.blade.php
@@ -7,25 +7,17 @@ DOTENV := .env
 
 # Tasks
 all: install
-install: yarn composerinstall generatekey
-update: yarnupgrade composerupdate
-status: yarncheck
+install: npm composerinstall generatekey
+update: npmupdate composerupdate
+status: npmcheck
 build: vitedev
 buildproduction: viteprod
 deploy: install buildproduction runtests envoy
 deployproduction: install buildproduction runtests envoyproduction
 
 # Commands
-# Commands
-yarn: $(YARNFILE)
-	@if ! grep -q ".yarn" .gitignore > /dev/null 2>&1; then echo ".yarn/" >> .gitignore; fi
-	npm install -g corepack
-	corepack enable yarn
-	yarn set version self
-	yarn config set --home nodeLinker node-modules
-	yarn config set --home enableImmutableInstalls false
-	yarn config set --home enableTelemetry 0
-	yarn
+npm: $(NPMFILE)
+	npm install
 
 generatekey: $(DOTENV)
 	php artisan key:generate
@@ -48,14 +40,14 @@ viteprod: $(VITEFILE)
 watch: $(VITEFILE)
 	npm run watch
 
-yarnupgrade: $(YARNFILE)
-	yarn upgrade-interactive
+npmupdate: $(NPMFILE)
+	npm update
 
 composerupdate: $(COMPOSERFILE)
 	composer update
 
-yarncheck: $(YARNFILE)
-	yarn upgrade-interactive
+npmcheck: $(NPMFILE)
+	npm outdated
 
 runtests: $(COMPOSERFILE)
 	php artisan view:clear
@@ -101,8 +93,8 @@ clean:
 	rm -rf node_modules vendor
 
 # Initialize files if they don't exist
-$(YARNFILE):
-	yarn init
+$(NPMFILE):
+	npm init
 
 $(COMPOSERFILE):
 	composer init

@@ -44,13 +44,12 @@ $shared_subdirs = [
 $exclude_patterns = [
     'node_modules',
     'storage',
-    '.yarn',
     'tests',
     '.env',
     '.env.example',
     '*.map',
     'composer.lock',
-    'yarn.lock',
+    'package-lock.json',
     'resources/js',
     'resources/scss',
     'resources/images',
@@ -255,9 +254,9 @@ fi
         echo "Generate the artisan key...";
         make generatekey
 
-        echo "Yarn install...";
-        make yarn;
-        echo "Yarn installed.";
+        echo "npm install...";
+        make npm;
+        echo "npm installed.";
 
         echo "Compile assets...";
         make buildproduction;
