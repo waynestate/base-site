@@ -144,6 +144,21 @@ final class ContentStoreTest extends TestCase
         $this->assertNotNull($this->store->findArticle(9001, [128]));
         $this->assertNull($this->store->findArticle(9002, [128]));
 
+        // Cross-promoted/shared article whose primary application_id is 19 but also attached to 128
+        $this->store->upsertArticle(19, [
+            'id' => 46723,
+            'application_id' => 19,
+            'permalink' => 'shared-research-story',
+            'title' => 'Shared Research Story',
+            'article_date' => '2026-11-15 10:00:00',
+            'expired_date' => null,
+            'applications' => [['id' => 19], ['id' => 128]],
+            'topics' => [],
+            'faculty' => [],
+        ]);
+        $this->assertCount(2, $this->store->getArticles([128], 10, 1)['data']);
+        $this->assertNotNull($this->store->findArticle(46723, [128]));
+
         $this->store->upsertEvents(1696, 'listing', [['event_id' => 1, 'date' => date('Y-m-d', strtotime('+2 days'))]]);
         $this->assertCount(1, $this->store->getEvents(1696, 'listing'));
 

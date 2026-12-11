@@ -407,7 +407,7 @@ class ContentStore
         $this->db()->table('content_articles')->updateOrInsert(
             ['article_id' => (int) $article['id']],
             [
-                'application_id' => (int) ($article['application_id'] ?? $applicationId),
+                'application_id' => $applicationId > 0 ? $applicationId : (int) ($article['application_id'] ?? 0),
                 'permalink' => (string) ($article['permalink'] ?? ''),
                 'article_date' => $this->parseDateTime($article['article_date'] ?? null),
                 'expired_at' => $this->parseDateTime($article['expired_date'] ?? null),
@@ -439,7 +439,6 @@ class ContentStore
 
         $now = Carbon::now();
         $rows = $this->db()->table('content_articles')
-            ->whereIn('application_id', $appIds)
             ->where(function ($query) use ($now) {
                 $query->whereNull('expired_at')->orWhere('expired_at', '>', $now);
             })
@@ -459,9 +458,15 @@ class ContentStore
             }
 
             $decoded = json_decode((string) $row->payload, true);
-            if (is_array($decoded)) {
-                $filtered[] = $decoded;
+            if (! is_array($decoded)) {
+                continue;
             }
+
+            if (! $this->articleMatchesApplications((int) $row->application_id, $decoded, $appIds)) {
+                continue;
+            }
+
+            $filtered[] = $decoded;
         }
 
         $total = count($filtered);
@@ -487,25 +492,54 @@ class ContentStore
     public function findArticle(int $articleId, array $applicationIds = []): ?array
     {
         $now = Carbon::now();
-        $query = $this->db()->table('content_articles')
+        $row = $this->db()->table('content_articles')
             ->where('article_id', $articleId)
             ->where(function ($q) use ($now) {
                 $q->whereNull('expired_at')->orWhere('expired_at', '>', $now);
-            });
+            })
+            ->first();
 
-        $appIds = array_values(array_unique(array_filter(array_map('intval', $applicationIds))));
-        if (! empty($appIds)) {
-            $query->whereIn('application_id', $appIds);
-        }
-
-        $row = $query->first();
         if ($row === null) {
             return null;
         }
 
         $decoded = json_decode((string) $row->payload, true);
+        if (! is_array($decoded)) {
+            return null;
+        }
 
-        return is_array($decoded) ? $decoded : null;
+        $appIds = array_values(array_unique(array_filter(array_map('intval', $applicationIds))));
+        if (! empty($appIds) && ! $this->articleMatchesApplications((int) $row->application_id, $decoded, $appIds)) {
+            return null;
+        }
+
+        return $decoded;
+    }
+
+    /**
+     * Check whether an article belongs to any of the requested News application IDs
+     * (either directly or via cross-promoted applications).
+     *
+     * @param  array<string, mixed>  $decoded
+     * @param  array<int>  $wantedAppIds
+     */
+    protected function articleMatchesApplications(int $storedAppId, array $decoded, array $wantedAppIds): bool
+    {
+        if (in_array($storedAppId, $wantedAppIds, true)) {
+            return true;
+        }
+
+        if (! empty($decoded['application_id']) && in_array((int) $decoded['application_id'], $wantedAppIds, true)) {
+            return true;
+        }
+
+        foreach ((array) ($decoded['applications'] ?? []) as $app) {
+            if (is_array($app) && ! empty($app['id']) && in_array((int) $app['id'], $wantedAppIds, true)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
