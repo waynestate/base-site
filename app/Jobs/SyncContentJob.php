@@ -18,6 +18,7 @@ class SyncContentJob implements ShouldQueue
     use SerializesModels;
 
     public const SUPPORTED_EVENTS = [
+        'site.updated',
         'page.updated',
         'page.deleted',
         'menu.updated',
@@ -48,6 +49,7 @@ class SyncContentJob implements ShouldQueue
         $rebuildSitemap = false;
 
         match ($this->event) {
+            'site.updated' => $siteId > 0 ? $sync->syncSite($siteId) : null,
             'page.updated' => (function () use ($sync, &$rebuildSitemap) {
                 if (! empty($this->payload['id'])) {
                     $sync->syncPage((int) $this->payload['id']);
