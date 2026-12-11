@@ -2,6 +2,10 @@
     $button => array // ['title', 'link']
     $component['buttonSize'] => string // 'large'
 --}}
+@props([
+    'data' => [],
+    'component' => [],
+])
 
 @php
     $sizeClass = !empty($component['buttonSize']) ? ' button--'.$component['buttonSize'] : '';

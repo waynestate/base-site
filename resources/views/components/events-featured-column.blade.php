@@ -1,3 +1,8 @@
+@props([
+    'data' => [],
+    'component' => [],
+    'base' => [],
+])
 <ul>
     @if(!empty($data))
         @foreach($data as $item)

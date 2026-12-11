@@ -1,3 +1,8 @@
+@props([
+    'hero' => [],
+    'class' => null,
+    'base' => [],
+])
 @if(!empty($hero['data']))
     <section id="hero" @class([
              'GTM-hero',
@@ -42,7 +47,7 @@
 
                         @if(!empty($base['hero_buttons']))
                             <div class="hero__buttons">
-                                @include('components/button-row', ['data' => $base['hero_buttons']['data'], 'component' => $base['hero_buttons']['component']])
+                                <x-button-row :data="$base['hero_buttons']['data']" :component="$base['hero_buttons']['component']" />
                             </div>
                         @endif
                     </div>

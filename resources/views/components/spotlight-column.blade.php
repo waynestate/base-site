@@ -1,6 +1,10 @@
 {{--
     $data => array // ['title', 'excerpt', 'description', 'relative_url', 'filename_alt_text', 'link']
 --}}
+@props([
+    'data' => [],
+    'component' => [],
+])
 @foreach($data as $item)
     @php $titleId = 'promo-' . $item['promo_item_id']; @endphp
     @if (!empty($item['link']))

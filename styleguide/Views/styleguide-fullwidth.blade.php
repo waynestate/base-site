@@ -5,10 +5,10 @@
 @endsection
 
 @section('hero-buttons')
-    @include('components/button-row', ['data' => $button_row_1['data'], 'component' => $button_row_1['component']])
+    <x-button-row :data="$button_row_1['data']" :component="$button_row_1['component']" />
 @endsection
 
 @section('content')
     @include('partials.page-title', ['title' => $base['page']['title']])
-    @include('components.page-content')
+    <x-page-content :base="$base" />
 @endsection

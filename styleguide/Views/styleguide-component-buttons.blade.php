@@ -13,11 +13,11 @@
         </div>
         <div class="col-span-full">
             <h2 class="mt-0">{{ $button_row_1['component']['heading'] }}</h2>
-            @include('components/button-row', ['data' => $button_row_1['data'], 'component' => $button_row_1['component']])
+            <x-button-row :data="$button_row_1['data']" :component="$button_row_1['component']" />
         </div>
         <div class="col-span-1">
             <h2 class="mt-0">{{ $button_column_1['component']['heading'] }}</h2>
-            @include('components/button-column', ['data' => $button_column_1['data'], 'component' => $button_column_1['component']])
+            <x-button-column :data="$button_column_1['data']" :component="$button_column_1['component']" />
         </div>
         <div class="col-span-full content">
             <hr />
@@ -36,13 +36,13 @@
         </div>
         <div class="col-span-1">
             <h3 class="mt-0">Default buttons</h3>
-            @include('components/button-column', ['data' => $button_column_2['data'], 'component' => $button_column_2['component']])
+            <x-button-column :data="$button_column_2['data']" :component="$button_column_2['component']" />
             <h3>Green buttons</h3>
-            @include('components/button-column', ['data' => $button_column_3['data'], 'component' => $button_column_3['component']])
+            <x-button-column :data="$button_column_3['data']" :component="$button_column_3['component']" />
         </div>
         <div class="col-span-1">
             <h3 class="mt-0">Image buttons</h3>
-            @include('components/button-column', ['data' => $button_column_4['data'], 'component' => $button_column_4['component']])
+            <x-button-column :data="$button_column_4['data']" :component="$button_column_4['component']" />
         </div>
     </div>
 

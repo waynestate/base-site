@@ -1,6 +1,9 @@
 {{--
     $item => array // ['title', 'link', 'excerpt', 'relative_url', 'filename_alt_text']
 --}}
+@props([
+    'data' => [],
+])
 <ul class="grid grid-cols-1 items-start gap-6 lg:gap-8 mt-2 mb-8 lg:my-8">
     @foreach($data as $item)
         <li>
