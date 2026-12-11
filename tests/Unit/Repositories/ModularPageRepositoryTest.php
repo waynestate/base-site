@@ -8,7 +8,9 @@ use PHPUnit\Framework\Attributes\Test;
 use App\Repositories\ModularPageRepository;
 use Contracts\Repositories\ArticleRepositoryContract;
 use Contracts\Repositories\EventRepositoryContract;
+use Contracts\Repositories\ProfileRepositoryContract;
 use Factories\Page;
+use Factories\Profile;
 use Factories\GenericPromo;
 use Factories\PromoWithOptions;
 use Tests\TestCase;
@@ -1227,5 +1229,272 @@ final class ModularPageRepositoryTest extends TestCase
         $this->assertStringContainsString('custom-container-class', $components['page-content']['component']['containerClass']);
         $this->assertStringContainsString('custom-background-class', $components['page-content']['component']['backgroundClass']);
         $this->assertStringContainsString('custom-component-class', $components['page-content']['component']['componentClass']);
+    }
+
+    #[Test]
+    public function get_modular_page_components_profile_listing_with_group_id_and_ordering(): void
+    {
+        $profiles = [
+            [
+                'link' => '/profile/aa0001',
+                'full_name' => 'First Person',
+                'data' => ['AccessID' => 'aa0001', 'Title' => 'Dean'],
+            ],
+            [
+                'link' => '/profile/aa0002',
+                'full_name' => 'Second Person',
+                'data' => ['AccessID' => 'aa0002', 'Title' => 'Director'],
+            ],
+        ];
+
+        $profileRepo = Mockery::mock(ProfileRepositoryContract::class);
+        $profileRepo->shouldReceive('getProfiles')
+            ->with(42, '10|20', 'subsite/')
+            ->once()
+            ->andReturn(['profiles' => $profiles]);
+        $profileRepo->shouldReceive('orderProfilesById')
+            ->with($profiles, 'aa0002,aa0001')
+            ->once()
+            ->andReturn([$profiles[1], $profiles[0]]);
+
+        $wsuApi = Mockery::mock(Connector::class);
+        $wsuApi->shouldReceive('sendRequest')
+            ->with('cms.promotions.listing', Mockery::on(function ($params) {
+                return $params['promo_group_id'] === [];
+            }))
+            ->once()
+            ->andReturn([]);
+
+        $data = app(Page::class)->create(1, true, [
+            'site' => [
+                'id' => 1,
+                'subsite-folder' => 'subsite/',
+            ],
+            'page' => [
+                'controller' => 'ChildpageController',
+            ],
+            'data' => [
+                'modular-profile-listing-1' => json_encode([
+                    'site_id' => 42,
+                    'group_id' => '10|20',
+                    'profiles_by_accessid' => 'aa0002,aa0001',
+                    'columns' => 3,
+                    'listing_fields' => ['Title', 'Email'],
+                    'heading' => 'Leadership',
+                ]),
+            ],
+        ]);
+
+        $components = app(ModularPageRepository::class, [
+            'wsuApi' => $wsuApi,
+            'profile' => $profileRepo,
+        ])->getModularComponents($data);
+
+        $this->assertArrayHasKey('profile-listing-1', $components);
+        $this->assertEquals('profile-listing', $components['profile-listing-1']['component']['filename']);
+        $this->assertEquals(3, $components['profile-listing-1']['component']['columns']);
+        $this->assertEquals(['Title', 'Email'], $components['profile-listing-1']['component']['listing_fields']);
+        $this->assertEquals('aa0002', $components['profile-listing-1']['data'][0]['data']['AccessID']);
+        // Global profile config must not be mutated
+        $this->assertEquals(4, config('base.profile.columns'));
+        $this->assertNull(config('base.profile.site_id'));
+        $this->assertNull(config('base.profile.group_id'));
+    }
+
+    #[Test]
+    public function get_modular_page_components_profile_listing_defaults_without_group_id(): void
+    {
+        $profiles = app(Profile::class)->create(2);
+
+        $profileRepo = Mockery::mock(ProfileRepositoryContract::class);
+        $profileRepo->shouldReceive('getDropdownOfGroups')
+            ->with(99, null)
+            ->once()
+            ->andReturn(['dropdown_groups' => ['' => 'All Profiles', 5 => 'Faculty']]);
+        $profileRepo->shouldReceive('getGroupIds')
+            ->with(null, null, ['' => 'All Profiles', 5 => 'Faculty'])
+            ->once()
+            ->andReturn('|5');
+        $profileRepo->shouldReceive('getProfiles')
+            ->with(99, '|5', '')
+            ->once()
+            ->andReturn(['profiles' => $profiles]);
+
+        $wsuApi = Mockery::mock(Connector::class);
+        $wsuApi->shouldReceive('sendRequest')->with('cms.promotions.listing', Mockery::type('array'))->once()->andReturn([]);
+
+        $data = app(Page::class)->create(1, true, [
+            'site' => [
+                'id' => 99,
+                'subsite-folder' => '',
+            ],
+            'page' => [
+                'controller' => 'ChildpageController',
+            ],
+            'data' => [
+                'modular-profile-listing' => json_encode([
+                    'columns' => 99, // invalid column count falls back to default
+                ]),
+            ],
+        ]);
+
+        $components = app(ModularPageRepository::class, [
+            'wsuApi' => $wsuApi,
+            'profile' => $profileRepo,
+        ])->getModularComponents($data);
+
+        $this->assertCount(2, $components['profile-listing']['data']);
+        $this->assertEquals(4, $components['profile-listing']['component']['columns']);
+    }
+
+    #[Test]
+    public function get_modular_page_components_directory_grouped_and_ordered(): void
+    {
+        $grouped = [
+            'Leadership' => [
+                ['full_name' => 'Alpha', 'data' => ['AccessID' => 'aa0001']],
+                ['full_name' => 'Beta', 'data' => ['AccessID' => 'aa0002']],
+            ],
+        ];
+
+        $profileRepo = Mockery::mock(ProfileRepositoryContract::class);
+        $profileRepo->shouldReceive('getProfilesByGroupOrder')
+            ->with(12, '100|200', '')
+            ->once()
+            ->andReturn(['profiles' => $grouped, 'anchors' => ['Leadership' => 'leadership']]);
+        $profileRepo->shouldReceive('orderProfilesById')
+            ->with($grouped['Leadership'], 'aa0002')
+            ->once()
+            ->andReturn([$grouped['Leadership'][1], $grouped['Leadership'][0]]);
+
+        $wsuApi = Mockery::mock(Connector::class);
+        $wsuApi->shouldReceive('sendRequest')->with('cms.promotions.listing', Mockery::type('array'))->once()->andReturn([]);
+
+        $data = app(Page::class)->create(1, true, [
+            'site' => [
+                'id' => 12,
+                'subsite-folder' => '',
+            ],
+            'page' => [
+                'controller' => 'ChildpageController',
+            ],
+            'data' => [
+                'modular-directory-1' => json_encode([
+                    'group_id' => '100|200',
+                    'profiles_by_accessid' => 'aa0002',
+                    'columns' => 2,
+                ]),
+            ],
+        ]);
+
+        $components = app(ModularPageRepository::class, [
+            'wsuApi' => $wsuApi,
+            'profile' => $profileRepo,
+        ])->getModularComponents($data);
+
+        $this->assertEquals('directory', $components['directory-1']['component']['filename']);
+        $this->assertEquals(2, $components['directory-1']['component']['columns']);
+        $this->assertEquals('aa0002', $components['directory-1']['data']['Leadership'][0]['data']['AccessID']);
+    }
+
+    #[Test]
+    public function get_modular_page_components_directory_without_group_id_uses_all_groups(): void
+    {
+        $grouped = [
+            'Staff' => [
+                ['full_name' => 'Gamma', 'data' => ['AccessID' => 'aa0003']],
+            ],
+        ];
+
+        $profileRepo = Mockery::mock(ProfileRepositoryContract::class);
+        $profileRepo->shouldReceive('getProfilesByGroup')
+            ->with(12, '')
+            ->once()
+            ->andReturn(['profiles' => $grouped]);
+
+        $wsuApi = Mockery::mock(Connector::class);
+        $wsuApi->shouldReceive('sendRequest')->with('cms.promotions.listing', Mockery::type('array'))->once()->andReturn([]);
+
+        $data = app(Page::class)->create(1, true, [
+            'site' => [
+                'id' => 12,
+                'subsite-folder' => '',
+            ],
+            'page' => [
+                'controller' => 'ChildpageController',
+            ],
+            'data' => [
+                'modular-directory' => '{}',
+            ],
+        ]);
+
+        $components = app(ModularPageRepository::class, [
+            'wsuApi' => $wsuApi,
+            'profile' => $profileRepo,
+        ])->getModularComponents($data);
+
+        $this->assertArrayHasKey('Staff', $components['directory']['data']);
+    }
+
+    #[Test]
+    public function get_modular_page_components_contact_tables_with_and_without_toc(): void
+    {
+        $grouped = [
+            'Administration' => [
+                ['full_name' => 'Delta', 'data' => ['AccessID' => 'aa0004']],
+            ],
+        ];
+
+        $profileRepo = Mockery::mock(ProfileRepositoryContract::class);
+        $profileRepo->shouldReceive('getProfilesByGroupOrder')
+            ->with(12, '10', '')
+            ->once()
+            ->andReturn([
+                'profiles' => $grouped,
+                'anchors' => ['Administration' => 'administration'],
+            ]);
+        $profileRepo->shouldReceive('getProfilesByGroup')
+            ->with(12, '')
+            ->once()
+            ->andReturn(['profiles' => $grouped]);
+
+        $wsuApi = Mockery::mock(Connector::class);
+        $wsuApi->shouldReceive('sendRequest')->with('cms.promotions.listing', Mockery::type('array'))->once()->andReturn([]);
+
+        $data = app(Page::class)->create(1, true, [
+            'site' => [
+                'id' => 12,
+                'subsite-folder' => '',
+            ],
+            'page' => [
+                'controller' => 'ChildpageController',
+            ],
+            'data' => [
+                'modular-contact-tables-1' => json_encode([
+                    'group_id' => '10',
+                    'table_fields' => ['Title', 'Email'],
+                    'table_name_link' => 'profile',
+                ]),
+                'modular-contact-tables-2' => json_encode([
+                    'table_of_contents' => 'hide',
+                ]),
+            ],
+        ]);
+
+        $components = app(ModularPageRepository::class, [
+            'wsuApi' => $wsuApi,
+            'profile' => $profileRepo,
+        ])->getModularComponents($data);
+
+        // First contact table has scoped anchors and custom table options
+        $this->assertEquals('contact-tables', $components['contact-tables-1']['component']['filename']);
+        $this->assertEquals(['Title', 'Email'], $components['contact-tables-1']['component']['table_fields']);
+        $this->assertEquals('profile', $components['contact-tables-1']['component']['table_name_link']);
+        $this->assertEquals('contact-tables-1-contents', $components['contact-tables-1']['component']['toc_id']);
+        $this->assertEquals(['Administration' => 'contact-tables-1-administration'], $components['contact-tables-1']['component']['anchors']);
+
+        // Second contact table hides TOC without affecting the first
+        $this->assertEquals([], $components['contact-tables-2']['component']['anchors']);
+        $this->assertArrayHasKey('Administration', $components['contact-tables-2']['data']);
     }
 }
