@@ -30,6 +30,7 @@
     <env name="PULSE_ENABLED" value="false"/>
     <env name="NIGHTWATCH_ENABLED" value="false"/>
     <env name="TTL" value="0"/>
+    <env name="CONFIG_OVERRIDE" value="" force="true"/>
   </php>
   <source>
     <include>
