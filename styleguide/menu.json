@@ -433,6 +433,16 @@
                 "relative_url": "/styleguide/component/icons",
                 "submenu": []
             },
+            "10000": {
+                "menu_item_id": 10000,
+                "is_active": 1,
+                "page_id": 10000,
+                "target": "",
+                "display_name": "List",
+                "class_name": "",
+                "relative_url": "/styleguide/component/list",
+                "submenu": []
+            },
             "123100": {
                 "menu_item_id": 123100,
                 "is_active": 1,
