@@ -108,3 +108,18 @@ function array_replace_recursive_distinct(array &$array1, array &$array2)
 
     return $merged;
 }
+
+/**
+ * Find a component's view by name
+ * - *component-loop needs this because the CMS names the component at runtime, so it can't be written as a tag.
+ */
+function component_view(string $name): ?string
+{
+    foreach (['components/'.$name, 'components/'.$name.'/index', 'components/'.$name.'/'.$name] as $view) {
+        if (view()->exists($view)) {
+            return $view;
+        }
+    }
+
+    return null;
+}

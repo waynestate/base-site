@@ -2,6 +2,10 @@
     $button => array // ['title', 'link']
     $component['buttonSize'] => string // 'large'
 --}}
+@props([
+    'data' => [],
+    'component' => [],
+])
 
 @php
     // Determine all classes needed for each button and smoosh them into one variable

@@ -1,6 +1,10 @@
 {{--
     $item => single // ['title', 'excerpt', 'description', 'link', 'filename_url', 'filename_alt_text']
 --}}
+@props([
+    'data' => [],
+    'component' => [],
+])
 
 <section>
     @if(!empty($component['groupByOptions']) && $component['groupByOptions'] === true)

@@ -2,6 +2,10 @@
     $button => array // ['title', 'link']
     $component['buttonSize'] => string // 'large'
 --}}
+@props([
+    'data' => [],
+    'component' => [],
+])
 
 @php
     $colCountMd = !empty($component['columns']) && count($data) > 1 ? count($data) % 2 == 0 ? '2' : '3' : '';

@@ -1,8 +1,11 @@
 {{--
     $item => array // ['title', 'link', 'excerpt', 'relative_url', 'filename_alt_text']
 --}}
+@props([
+    'data' => [],
+])
 <div class="tabs">
-    @include('components.accordion', ['data' => $data])
+    <x-accordion :data="$data" />
 
     <div class="tabs__area js-tabArea">
         <ul class="tabs__nav js-tabNav" role="tablist">
