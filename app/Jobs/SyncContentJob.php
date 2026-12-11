@@ -80,6 +80,9 @@ class SyncContentJob implements ShouldQueue
                 if ($siteId > 0 && ! empty($this->payload['accessid'])) {
                     $sync->syncProfile($siteId, (string) $this->payload['accessid']);
                     $rebuildSitemap = true;
+                } elseif ($siteId > 0) {
+                    $sync->syncProfiles([$siteId]);
+                    $rebuildSitemap = true;
                 }
             })(),
             'profile.deleted' => (function () use ($sync, $siteId, &$rebuildSitemap) {
