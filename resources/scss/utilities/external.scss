@@ -1,0 +1,13 @@
+%external-icon {
+    content: '(external link)';
+    background-color: currentcolor;
+    mask-image: url('/_resources/images/external-link.svg');
+    mask-repeat: no-repeat;
+    mask-position: center;
+    mask-size: contain;
+    font-size: inherit;
+    width: 0.75em;
+    height: 0.75em;
+    display: inline-block;
+    grid-column: 2;
+}

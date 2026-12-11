@@ -1,5 +1,7 @@
 /* Content returning from CMS */
+
 .content {
+    /* List styles */
     ul {
         @apply list-disc;
     }
@@ -56,18 +58,33 @@
         @apply mb-0;
     }
 
-    /* Tailwind preflight sets images to block */
+    /* Images - Tailwind preflight sets images to block  */
     img {
-        @apply inline;
+        display: inline;
     }
 
-    /*
-    TODO wtf stylelint
-    Do not rearrange any of this link and heading link css
-    Underline all content links
-    */
+    /* Do not rearrange link and heading link css */
+    /* Underline all content links */
     a {
-        @apply underline;
+        text-decoration: underline;
+    }
+
+    a[class*="button"] {
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    /* External link icon */
+    a[class="external"] {
+        text-decoration-inset: 0 -0.95em;
+        display: inline-grid;
+        column-gap: 0.25em;
+        margin-right: 0.15em;
+        align-items: center;
+
+        &::after {
+            @extend %external-icon;
+        }
     }
 
     /* Bottom border instead of underline all heading links */
@@ -79,11 +96,6 @@
     h6 {
         a {
             @apply no-underline border-b border-green;
-        }
-
-        /* Prevent users from having gold text */
-        &.text-gold {
-            @apply text-black;
         }
     }
 

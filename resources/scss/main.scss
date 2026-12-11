@@ -1,12 +1,14 @@
 /* Combination of normalize and tailwind resets */
 @tailwind base;
 @tailwind components;
-@tailwind utilities;
 
 @import "~mediabox/dist/mediabox";
 @import "~flickity/dist/flickity";
 @import "~@waynestate/wsuheader/dist/header";
 @import "~@waynestate/wsufooter/dist/footer";
+
+/* Styleguide */
+@import "styleguide";
 
 /* Partials */
 @import "partials/layout";
@@ -23,7 +25,6 @@
 @import "components/bg-gradient";
 @import "components/carousel";
 @import "components/content";
-@import "components/external-icon";
 @import "components/formy";
 @import "components/icons";
 @import "components/menu-icon";
@@ -39,7 +40,6 @@
 @import "components/cms-layouts";
 @import "components/play-video-button";
 @import "components/pdf";
-@import "components/full-width-styleguide-hero";
 @import "components/policy-numbering";
 @import "components/hero";
 @import "components/catalog";
@@ -51,3 +51,6 @@
 
 /* Site specific */
 @import "site-specific/theme";
+
+/* Do not move, must be last */
+@tailwind utilities;

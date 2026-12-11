@@ -5,15 +5,17 @@ namespace Tests\Feature;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
-final class StyleguideButtonsLargeTest extends TestCase
+final class StyleguideButtonsSizingTest extends TestCase
 {
     #[Test]
-    public function default_buttons_page_does_not_render_large_buttons(): void
+    public function default_buttons_page_renders_default_and_large_button_rows(): void
     {
         $response = $this->call('GET', '/styleguide/component/buttons');
 
         $response->assertStatus(200);
-        $this->assertStringNotContainsString('button--large', $response->getContent());
+        $this->assertStringContainsString('Default button row', $response->getContent());
+        $this->assertStringContainsString('Large button row', $response->getContent());
+        $this->assertStringContainsString('button--large', $response->getContent());
     }
 
     #[Test]
@@ -26,9 +28,9 @@ final class StyleguideButtonsLargeTest extends TestCase
     }
 
     #[Test]
-    public function large_buttons_page_renders_large_buttons_and_config(): void
+    public function sizing_buttons_page_renders_large_buttons_and_config(): void
     {
-        $response = $this->call('GET', '/styleguide/component/buttonslarge');
+        $response = $this->call('GET', '/styleguide/component/buttons/sizing');
 
         $response->assertStatus(200);
         $this->assertStringContainsString('button--large', $response->getContent());
