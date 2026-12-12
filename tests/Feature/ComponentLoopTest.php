@@ -2,9 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\View\Components\ButtonRow;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\View;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
+use Tests\fixtures\View\Components\ClassFixture;
 
 /**
  * component-loop renders base's components, which:
@@ -18,6 +21,7 @@ final class ComponentLoopTest extends TestCase
         parent::setUp();
 
         View::addLocation(base_path('tests/fixtures/views'));
+        Blade::component('class-fixture', ClassFixture::class);
     }
 
     #[Test]
@@ -49,6 +53,32 @@ final class ComponentLoopTest extends TestCase
     {
         $this->assertSame('components/props-fixture', component_view('props-fixture'));
         $this->assertNull(component_view('no-such-component'));
+    }
+
+    #[Test]
+    public function component_loop_renders_a_class_component_through_its_class_and_passes_base(): void
+    {
+        $rendered = $this->renderLoop([
+            'modular-class-fixture-1' => ['data' => [['title' => 'One'], ['title' => 'Two']], 'component' => ['filename' => 'class-fixture']],
+        ]);
+
+        $this->assertStringContainsString('<p class="class">class-fixture: 2 items, 2 in data, site 7</p>', $rendered);
+
+        $tag = Blade::render('<x-class-fixture :data="$data" :component="$component" :base="$base" />', [
+            'data' => [['title' => 'One'], ['title' => 'Two']],
+            'component' => ['filename' => 'class-fixture'],
+            'base' => ['site' => ['id' => 7]],
+        ]);
+        $this->assertStringContainsString('<p class="class">class-fixture: 2 items, 2 in data, site 7</p>', $tag);
+    }
+
+    #[Test]
+    public function component_class_finds_a_class_only_where_a_tag_would(): void
+    {
+        $this->assertSame(ClassFixture::class, component_class('class-fixture'));
+        $this->assertSame(ButtonRow::class, component_class('button-row'));
+        $this->assertNull(component_class('props-fixture'));
+        $this->assertNull(component_class('no-such-component'));
     }
 
     /**

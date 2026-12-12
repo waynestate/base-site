@@ -1,5 +1,9 @@
 <?php
 
+use Illuminate\Support\Facades\Blade;
+use Illuminate\View\Compilers\ComponentTagCompiler;
+use Illuminate\View\Component;
+
 /**
  * Merge data together and ensure duplicate keys can't exist by throwing an error.
  *
@@ -116,4 +120,25 @@ function array_replace_recursive_distinct(array &$array1, array &$array2)
 function component_view(string $name): ?string
 {
     return view()->exists('components/'.$name) ? 'components/'.$name : null;
+}
+
+/**
+ * The class an <x-{component-name}> tag would render for a component, found by Laravel's own lookup.
+ * - *Null for an anonymous component or an unknown name.
+ */
+function component_class(string $name): ?string
+{
+    $compiler = new ComponentTagCompiler(
+        Blade::getClassComponentAliases(),
+        Blade::getClassComponentNamespaces(),
+        Blade::getFacadeRoot(),
+    );
+
+    try {
+        $class = $compiler->componentClass($name);
+    } catch (InvalidArgumentException) {
+        return null;
+    }
+
+    return is_subclass_of($class, Component::class) ? $class : null;
 }
