@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Faker\Factory;
 use Factories\GenericPromo;
 
-class ComponentSinglePromoController extends Controller
+class ComponentPromoController extends Controller
 {
     /**
      * Construct the controller.

@@ -4,7 +4,7 @@ namespace Styleguide\Pages;
 
 use Factories\Page as PageFactory;
 
-class ComponentSinglePromo extends Page
+class ComponentPromoColumn extends Page
 {
     /**
      * {@inheritdoc}
@@ -13,11 +13,11 @@ class ComponentSinglePromo extends Page
     {
         return app(PageFactory::class)->create(1, true, [
             'page' => [
-                'controller' => 'ComponentSinglePromoController',
-                'title' => 'Single promo',
-                'id' => 116100,
+                'controller' => 'ComponentPromoColumnController',
+                'title' => 'Promo column',
+                'id' => 116100300,
                 'content' => [
-                    'main' => '<p>Single promo item with image or video.</p>',
+                    'main' => '<p>Single column promo item with image or video.</p>',
                 ],
             ],
         ]);
