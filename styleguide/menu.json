@@ -194,9 +194,29 @@
                         "is_active": 1,
                         "page_id": 114100200,
                         "target": "",
-                        "display_name": "Large",
+                        "display_name": "Sizing",
                         "class_name": "",
-                        "relative_url": "/styleguide/component/buttonslarge",
+                        "relative_url": "/styleguide/component/buttons/sizing",
+                        "submenu": []
+                    },
+                    "114100300": {
+                        "menu_item_id": 114100300,
+                        "is_active": 1,
+                        "page_id": 114100300,
+                        "target": "",
+                        "display_name": "Button row",
+                        "class_name": "",
+                        "relative_url": "/styleguide/component/buttons/row",
+                        "submenu": []
+                    },
+                    "114100400": {
+                        "menu_item_id": 114100400,
+                        "is_active": 1,
+                        "page_id": 114100400,
+                        "target": "",
+                        "display_name": "Button column",
+                        "class_name": "",
+                        "relative_url": "/styleguide/component/buttons/column",
                         "submenu": []
                     }
                 }
@@ -478,10 +498,41 @@
                 "is_active": 1,
                 "page_id": 116100,
                 "target": "",
-                "display_name": "Single promo",
+                "display_name": "Promo",
                 "class_name": "",
-                "relative_url": "/styleguide/component/singlepromo",
-                "submenu": []
+                "relative_url": "/styleguide/component/promo",
+                "submenu": {
+                    "116100100": {
+                        "menu_item_id": 116100100,
+                        "is_active": 1,
+                        "page_id": 116100100,
+                        "target": "",
+                        "display_name": "Promo configurations",
+                        "class_name": "",
+                        "relative_url": "/styleguide/component/promo",
+                        "submenu": []
+                    },
+                    "116100200": {
+                        "menu_item_id": 116100200,
+                        "is_active": 1,
+                        "page_id": 116100200,
+                        "target": "",
+                        "display_name": "Promo row",
+                        "class_name": "",
+                        "relative_url": "/styleguide/component/promorow",
+                        "submenu": []
+                    },
+                    "116100300": {
+                        "menu_item_id": 116100300,
+                        "is_active": 1,
+                        "page_id": 116100300,
+                        "target": "",
+                        "display_name": "Promo column",
+                        "class_name": "",
+                        "relative_url": "/styleguide/component/promocolumn",
+                        "submenu": []
+                    }
+                }
             },
             "119100": {
                 "menu_item_id": 119100,

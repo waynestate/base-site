@@ -20,5 +20,8 @@
 
         <h2 class="divider-gold text-green font-normal mb-2">Combine multiple styles</h2>
         <p><code>&lt;h2 class="divider-gold text-green font-normal"&gt;</code></p>
+
+        <h2 class=""><a href="#">Linked heading</a></h2>
+        <p><code>&lt;h2 class="divider-gold"&gt;</code></p>
     </div>
 @endsection
