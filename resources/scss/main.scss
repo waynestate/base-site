@@ -4,6 +4,7 @@
 @tailwind utilities;
 
 @import "~mediabox/dist/mediabox";
+@import "~baguettebox.js/dist/baguetteBox";
 @import "~flickity/dist/flickity";
 @import "~@waynestate/wsuheader/dist/header";
 @import "~@waynestate/wsufooter/dist/footer";
@@ -25,6 +26,7 @@
 @import "components/content";
 @import "components/external-icon";
 @import "components/formy";
+@import "components/gallery";
 @import "components/icons";
 @import "components/menu-icon";
 @import "components/menu-main";

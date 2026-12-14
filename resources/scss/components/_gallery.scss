@@ -1,0 +1,54 @@
+.gallery {
+    &__item {
+        @apply block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-green;
+
+        &:hover,
+        &:focus {
+            .gallery__title {
+                @apply underline;
+            }
+        }
+    }
+
+    &__title {
+        @apply mt-1 font-bold;
+    }
+}
+
+/* Image with the caption right under it, centered on the screen. Base forces figures to display: table, so flex is set here */
+#baguetteBox-overlay .full-image {
+    @apply align-top;
+
+    &::before {
+        display: none;
+    }
+
+    figure {
+        @apply m-0 h-full;
+
+        display: flex !important;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    img {
+        max-height: calc(100% - 5rem);
+    }
+
+    figcaption {
+        @apply static order-2 p-3 text-lg text-center not-italic leading-snug text-white bg-transparent;
+    }
+}
+
+/* The library removes the focus outline from its buttons, so keyboard users can't see where they are */
+#baguetteBox-overlay button:focus-visible {
+    @apply outline-2 outline-offset-2 outline-white;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #baguetteBox-overlay,
+    #baguetteBox-slider {
+        transition: none;
+    }
+}
