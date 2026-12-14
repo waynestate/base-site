@@ -13,7 +13,7 @@ $profile => array // ['First Name, Last Name, Title, link']
 @if(!empty($listingFields))
     @foreach ($listingFields as $name)
         @if(!empty($profile['data'][$name]))
-            @include('components.profile-field', ['field' => $name, 'data' => $profile['data'][$name], 'tag' => 'div', 'class' => 'text-black text-sm'])
+            @include('partials.profile-field', ['field' => $name, 'data' => $profile['data'][$name], 'tag' => 'div', 'class' => 'text-black text-sm'])
         @endif
     @endforeach
 @endif

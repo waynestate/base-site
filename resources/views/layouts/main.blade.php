@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html class="bg-white antialiased" lang="en">
 <head>
-    @include('components.meta')
+    @include('layouts.partials.meta')
 
     <title>{{ $base['meta']['title'] ?? 'Wayne State University' }}</title>
 
@@ -14,22 +14,22 @@
 
     @if(!empty($base['page']['canonical']))<link rel="canonical" href="{{ $base['page']['canonical'] }}">@endif
 
-    @include('components.gtm-head')
+    @include('layouts.partials.gtm-head')
 
     @yield('head')
 </head>
 <body class="font-sans font-normal text-black leading-normal text-base">
 
-@include('components.gtm-body')
-@include('components.skip')
+@include('layouts.partials.gtm-body')
+@include('layouts.partials.skip')
 
 <header>
     @if($base['show_header'])
-        @include('components.header')
+        @include('layouts.partials.header')
     @endif
 
     @if(!empty($base['site']))
-        @include('partials.nav-top', [
+        @include('layouts.partials.nav-top', [
             'site' => $base['site'],
             'top_menu_output' => $base['top_menu_output'],
             'surtitle' => $base['surtitle'],
@@ -39,7 +39,7 @@
     @endif
 
     @if(!empty($base['flag']))
-        @include('components.flag', ['flag' => $base['flag'], 'class' => 'flag--mt'])
+        @include('layouts.partials.flag', ['flag' => $base['flag'], 'class' => 'flag--mt'])
     @endif
 </header>
 
@@ -53,7 +53,7 @@
     @endif
 
     <div class="layout mb-8 {{ (in_array($base['page']['controller'], config('base.full_width_controllers'))) ? 'layout--full-width' : 'layout--left-menu  max-w-[75em] mx-auto mt:flex' }}">
-        @include('partials.nav-left')
+        @include('layouts.partials.nav-left')
 
         <main class="content-area mx-auto w-full {{ $base['show_site_menu'] === true ? 'max-w-[900px]' : 'max-w-[75rem]' }} {{ (in_array($base['page']['controller'], config('base.full_width_controllers'))) ? ' max-w-full' : '' }}" tabindex="-1">
 
@@ -65,7 +65,7 @@
                 @endif
             @endif
 
-            @include('components.breadcrumbs', ['breadcrumbs' => $base['breadcrumbs'] ?? ''])
+            @include('layouts.partials.breadcrumbs', ['breadcrumbs' => $base['breadcrumbs'] ?? ''])
 
             <div id="content" tabindex="-1">
                 <div class="px-container">
@@ -82,14 +82,14 @@
 
 <footer>
     @if(!empty($base['social']))
-        @include('components.footer-social', ['social' => $base['social']])
+        @include('layouts.partials.footer-social', ['social' => $base['social']])
     @endif
 
     @if(!empty($base['contact']))
-        @include('components.footer-contact', ['contact' => $base['contact']])
+        @include('layouts.partials.footer-contact', ['contact' => $base['contact']])
     @endif
 
-    @include('components.footer')
+    @include('layouts.partials.footer')
 </footer>
 
 @if(using_styleguide() && config('app.name') === 'base' && !empty($base['styleguide_sites']))

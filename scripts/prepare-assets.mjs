@@ -5,8 +5,8 @@ import fs from 'node:fs';
 
 // Copy the header, footer and error pages from their packages into Blade views.
 const copies = {
-    'node_modules/@waynestate/wsuheader/dist/header.html': 'resources/views/components/header.blade.php',
-    'node_modules/@waynestate/wsufooter/dist/footer.html': 'resources/views/components/footer.blade.php',
+    'node_modules/@waynestate/wsuheader/dist/header.html': 'resources/views/layouts/partials/header.blade.php',
+    'node_modules/@waynestate/wsufooter/dist/footer.html': 'resources/views/layouts/partials/footer.blade.php',
     'vendor/waynestate/error-404/dist/404.php': 'resources/views/errors/404.blade.php',
     'vendor/waynestate/error-403/dist/403.php': 'resources/views/errors/403.blade.php',
     'vendor/waynestate/error-429/dist/429.php': 'resources/views/errors/429.blade.php',
@@ -18,6 +18,6 @@ for (const [from, to] of Object.entries(copies)) {
 }
 
 // Replace hardcoded years in the footer with a Blade date expression.
-const footerPath = 'resources/views/components/footer.blade.php';
+const footerPath = 'resources/views/layouts/partials/footer.blade.php';
 const footer = fs.readFileSync(footerPath, 'utf8');
 fs.writeFileSync(footerPath, footer.replace(/2\d{3}/g, "{{ date('Y') }}"));

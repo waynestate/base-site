@@ -34,7 +34,7 @@
     @endif
 
     @if(!empty($base['flag']))
-        @include('components.flag', ['flag' => $base['flag'], 'class' => 'flag--sm'])
+        @include('layouts.partials.flag', ['flag' => $base['flag'], 'class' => 'flag--sm'])
     @endif
 
     @yield('below_menu')

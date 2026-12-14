@@ -10,7 +10,7 @@ final class ProfileFieldTest extends TestCase
     #[Test]
     public function email_field_renders_mailto_link(): void
     {
-        $rendered = view('components.profile-field', [
+        $rendered = view('partials.profile-field', [
             'field' => 'Email',
             'data' => 'jane@wayne.edu',
         ])->render();
@@ -21,7 +21,7 @@ final class ProfileFieldTest extends TestCase
     #[Test]
     public function email_field_renders_plain_text_when_link_is_false(): void
     {
-        $rendered = view('components.profile-field', [
+        $rendered = view('partials.profile-field', [
             'field' => 'Email',
             'data' => 'jane@wayne.edu',
             'link' => false,
@@ -36,7 +36,7 @@ final class ProfileFieldTest extends TestCase
     {
         config(['base.profile.url_fields' => ['Website']]);
 
-        $rendered = view('components.profile-field', [
+        $rendered = view('partials.profile-field', [
             'field' => 'Website',
             'data' => 'https://wayne.edu',
         ])->render();
@@ -49,7 +49,7 @@ final class ProfileFieldTest extends TestCase
     {
         config(['base.profile.url_fields' => ['Website']]);
 
-        $rendered = view('components.profile-field', [
+        $rendered = view('partials.profile-field', [
             'field' => 'Website',
             'data' => 'https://wayne.edu',
             'link' => false,
@@ -64,7 +64,7 @@ final class ProfileFieldTest extends TestCase
     {
         config(['base.profile.file_fields' => ['Curriculum Vitae']]);
 
-        $rendered = view('components.profile-field', [
+        $rendered = view('partials.profile-field', [
             'field' => 'Curriculum Vitae',
             'data' => ['url' => 'https://example.com/cv.pdf'],
         ])->render();
@@ -75,7 +75,7 @@ final class ProfileFieldTest extends TestCase
     #[Test]
     public function fax_field_renders_fax_suffix(): void
     {
-        $rendered = view('components.profile-field', [
+        $rendered = view('partials.profile-field', [
             'field' => 'Fax',
             'data' => '313-577-0000',
         ])->render();
@@ -86,7 +86,7 @@ final class ProfileFieldTest extends TestCase
     #[Test]
     public function default_field_preserves_line_breaks_and_strips_other_tags(): void
     {
-        $rendered = view('components.profile-field', [
+        $rendered = view('partials.profile-field', [
             'field' => 'Title',
             'data' => '<strong>Associate Professor</strong><br><p>Director</p>',
         ])->render();
@@ -99,7 +99,7 @@ final class ProfileFieldTest extends TestCase
     #[Test]
     public function multi_value_field_renders_each_item(): void
     {
-        $rendered = view('components.profile-field', [
+        $rendered = view('partials.profile-field', [
             'field' => 'Email',
             'data' => ['first@wayne.edu', 'second@wayne.edu'],
         ])->render();
@@ -111,7 +111,7 @@ final class ProfileFieldTest extends TestCase
     #[Test]
     public function custom_tag_and_classes_are_applied(): void
     {
-        $rendered = view('components.profile-field', [
+        $rendered = view('partials.profile-field', [
             'field' => 'Title',
             'data' => 'Professor',
             'tag' => 'div',
@@ -126,7 +126,7 @@ final class ProfileFieldTest extends TestCase
     #[Test]
     public function youtube_videos_renders_video_markup(): void
     {
-        $rendered = view('components.profile-field', [
+        $rendered = view('partials.profile-field', [
             'field' => 'Youtube Videos',
             'data' => [
                 [
@@ -144,7 +144,7 @@ final class ProfileFieldTest extends TestCase
     #[Test]
     public function email_with_tag_renders_wrapped_link(): void
     {
-        $rendered = view('components.profile-field', [
+        $rendered = view('partials.profile-field', [
             'field' => 'Email',
             'data' => 'jane@wayne.edu',
             'tag' => 'p',
@@ -202,7 +202,7 @@ final class ProfileFieldTest extends TestCase
 
         config(['base.profile.listing_fields' => ['Title', 'Email']]);
 
-        $rendered = view('components.profile', ['profile' => $profile])->render();
+        $rendered = view('partials.profile', ['profile' => $profile])->render();
 
         // Ensure anchor closes after name and does not enclose listing fields
         $parts = explode('</a>', $rendered);
@@ -214,7 +214,7 @@ final class ProfileFieldTest extends TestCase
     #[Test]
     public function empty_data_renders_nothing_even_with_tag(): void
     {
-        $rendered = view('components.profile-field', [
+        $rendered = view('partials.profile-field', [
             'field' => 'Title',
             'data' => '',
             'tag' => 'p',
@@ -226,7 +226,7 @@ final class ProfileFieldTest extends TestCase
     #[Test]
     public function multi_value_field_filters_out_empty_items(): void
     {
-        $rendered = view('components.profile-field', [
+        $rendered = view('partials.profile-field', [
             'field' => 'Email',
             'data' => ['first@wayne.edu', '', null, 'second@wayne.edu'],
             'tag' => 'p',
@@ -240,7 +240,7 @@ final class ProfileFieldTest extends TestCase
     #[Test]
     public function omitted_data_renders_nothing_without_errors(): void
     {
-        $rendered = view('components.profile-field', [
+        $rendered = view('partials.profile-field', [
             'field' => 'Title',
             'tag' => 'p',
         ])->render();
@@ -255,7 +255,7 @@ final class ProfileFieldTest extends TestCase
 
         $url = 'https://scholar.google.com/citations?user=abc&amp;hl=en';
 
-        $rendered = view('components.profile-field', [
+        $rendered = view('partials.profile-field', [
             'field' => 'Google Scholar URL',
             'data' => $url,
         ])->render();
@@ -267,7 +267,7 @@ final class ProfileFieldTest extends TestCase
     #[Test]
     public function file_field_decodes_html_entities_in_link(): void
     {
-        $rendered = view('components.profile-field', [
+        $rendered = view('partials.profile-field', [
             'field' => 'Curriculum Vitae',
             'data' => ['url' => 'https://wayne.edu/cv.pdf?a=1&amp;b=2'],
         ])->render();
