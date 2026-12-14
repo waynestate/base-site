@@ -2677,6 +2677,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"baguettebox.js@npm:^1.13.0":
+  version: 1.13.0
+  resolution: "baguettebox.js@npm:1.13.0"
+  checksum: 10c0/326ed9d3ccd12e94b2de33ebfaee5b1c458226a6f0d257f90c8cd642804579fdd7bb5d2e9989a8cc9524a86146d9cb377a325b12289d1ae547ba3d984062a0e1
+  languageName: node
+  linkType: hard
+
 "balanced-match@npm:^1.0.0":
   version: 1.0.2
   resolution: "balanced-match@npm:1.0.2"
@@ -2716,6 +2723,7 @@ __metadata:
     "@waynestate/wsuheader": "npm:^2.2.2"
     accordion: "npm:^3.0.2"
     autoprefixer: "npm:^10.7.1"
+    baguettebox.js: "npm:^1.13.0"
     browser-sync: "npm:^3.0.4"
     browser-sync-webpack-plugin: "npm:^2.4.0"
     concurrently: "npm:^10.0.7"
