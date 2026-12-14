@@ -80,10 +80,8 @@ class ComponentPromoRowController extends Controller
             ],
 
 
-
-
             // Default promo row
-            'promo-row-1' => [
+            'promo_row_1' => [
                 'data' => app(GenericPromo::class)->create(1, false, [
                     'excerpt' => '',
                     'link' => '#',
@@ -93,7 +91,7 @@ class ComponentPromoRowController extends Controller
                     'filename' => 'promo-row',
                 ],
             ],
-            'accordion-101' => [
+            'accordion_101' => [
                 'data' => [
                     0 => [
                         'promo_item_id' => 'component_config_promo_row_1',
@@ -115,9 +113,8 @@ class ComponentPromoRowController extends Controller
             ],
 
 
-
-            // Gradient overlay promo row 
-            'promo-row-2' => [
+            // Gradient overlay
+            'promo_row_5' => [
                 'data' => app(GenericPromo::class)->create(1, false, [
                 ]),
                 'component' => [
@@ -126,10 +123,10 @@ class ComponentPromoRowController extends Controller
                     'gradientOverlay' => true
                 ],
             ],
-            'accordion-102' => [
+            'accordion_105' => [
                 'data' => [
                     0 => [
-                        'promo_item_id' => 'component_config_promo_row_2',
+                        'promo_item_id' => 'component_config_promo_row_5',
                         'title' => 'Default promo row',
                         'description' => '',
                         'tr1' => [
@@ -149,8 +146,144 @@ class ComponentPromoRowController extends Controller
             ],
 
 
-            // Promo row without image
-            'promo-row-3' => [
+
+            // Small image
+            'promo_row_2' => [
+                'data' => app(GenericPromo::class)->create(1, false, [
+                    'excerpt' => '',
+                    'link' => '#',
+                ]),
+                'component' => [
+                    'heading' => 'Small image',
+                    'filename' => 'promo-row',
+                    'imageSize' => 'small'
+                ],
+            ],
+            'accordion_102' => [
+                'data' => [
+                    0 => [
+                        'promo_item_id' => 'component_config_promo_row_2',
+                        'title' => 'Small image configuration',
+                        'description' => '',
+                        'tr1' => [
+                            'Page field' => 'modular-promo-row',
+                            'Data' => '{
+"id": 0,
+"heading": "Default promo row"
+}',
+                        ],
+                    ],
+                ],
+                'component' => [
+                    'filename' => 'accordion-styleguide',
+                    'classes' => '-mt-gutter-sm'
+                ],
+            ],
+
+
+            // Right-aligned image
+            'promo_row_3' => [
+                'data' => app(GenericPromo::class)->create(1, false, [
+                    'excerpt' => '',
+                    'link' => '#',
+                ]),
+                'component' => [
+                    'heading' => 'Right-aligned image',
+                    'filename' => 'promo-row',
+                    'imagePosition' => 'right'
+                ],
+            ],
+            'accordion_103' => [
+                'data' => [
+                    0 => [
+                        'promo_item_id' => 'component_config_promo_row_3',
+                        'title' => 'Right-aligned image configuration',
+                        'description' => '',
+                        'tr1' => [
+                            'Page field' => 'modular-promo-row',
+                            'Data' => '{
+"id": 0,
+"heading": "Default promo row"
+}',
+                        ],
+                    ],
+                ],
+                'component' => [
+                    'filename' => 'accordion-styleguide',
+                    'classes' => '-mt-gutter-sm'
+                ],
+            ],
+
+
+            // Alternating images
+            'promo_row_4' => [
+                'data' => app(GenericPromo::class)->create(3, false, [
+                    'excerpt' => '',
+                    'link' => '#',
+                ]),
+                'component' => [
+                    'heading' => 'Alternating images',
+                    'filename' => 'promo-row',
+                    'imagePosition' => 'alternate',
+                ],
+            ],
+            'accordion_104' => [
+                'data' => [
+                    0 => [
+                        'promo_item_id' => 'component_config_promo_row_4',
+                        'title' => 'Alternating images configuration',
+                        'description' => '',
+                        'tr1' => [
+                            'Page field' => 'modular-promo-row',
+                            'Data' => '{
+"id": 0,
+"heading": "Default promo row"
+}',
+                        ],
+                    ],
+                ],
+                'component' => [
+                    'filename' => 'accordion-styleguide',
+                    'classes' => '-mt-gutter-sm'
+                ],
+            ],
+
+            // Alternating small images
+            'promo_row_45' => [
+                'data' => app(GenericPromo::class)->create(3, false, [
+                    'excerpt' => '',
+                    'link' => '#',
+                ]),
+                'component' => [
+                    'heading' => 'Alternating small images',
+                    'filename' => 'promo-row',
+                    'imagePosition' => 'alternate',
+                    'imageSize' => 'small'
+                ],
+            ],
+            'accordion_1045' => [
+                'data' => [
+                    0 => [
+                        'promo_item_id' => 'component_config_promo_row_45',
+                        'title' => 'Alternating images configuration',
+                        'description' => '',
+                        'tr1' => [
+                            'Page field' => 'modular-promo-row',
+                            'Data' => '{
+"id": 0,
+"heading": "Default promo row"
+}',
+                        ],
+                    ],
+                ],
+                'component' => [
+                    'filename' => 'accordion-styleguide',
+                    'classes' => '-mt-gutter-sm'
+                ],
+            ],
+
+            // No image
+            'promo_row_6' => [
                 'data' => app(GenericPromo::class)->create(1, false, [
                     'relative_url' => '',
                     'link' => '',
@@ -164,6 +297,28 @@ class ComponentPromoRowController extends Controller
                     'filename' => 'promo-row',
                 ],
             ],
+            'accordion_106' => [
+                'data' => [
+                    0 => [
+                        'promo_item_id' => 'component_config_promo_row_6',
+                        'title' => 'No image configuration',
+                        'description' => '',
+                        'tr1' => [
+                            'Page field' => 'modular-promo-row',
+                            'Data' => '{
+"id": 0,
+"heading": "Default promo row"
+}',
+                        ],
+                    ],
+                ],
+                'component' => [
+                    'filename' => 'accordion-styleguide',
+                    'classes' => '-mt-gutter-sm'
+                ],
+            ],
+
+
         ];
 
         $components = $this->components->componentClasses($components);

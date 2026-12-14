@@ -1,0 +1,22 @@
+%play-video-button {
+    position: relative;
+
+    &::after {
+        position: absolute;
+        inset: 0;
+        opacity: .7;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-size: 30%;
+        transition: all 500ms ease-in-out;
+        content: '';
+        background-image: url('/_resources/images/youtube-play.svg');
+    }
+}
+
+%play-video-button-hover {
+    &::after {
+        opacity: 1;
+        transition: all 500ms ease-in-out;
+    }
+}

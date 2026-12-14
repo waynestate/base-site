@@ -1,3 +1,7 @@
+@use '../utilities/colors';
+@use '../utilities/type';
+@use 'sass:color';
+
 .catalog {
     /* Catalog-flex */
     &__flex {
@@ -15,7 +19,6 @@
 
         gap: 1.3em;
         grid-template-columns: repeat(auto-fit, minmax(200px, max-content));
-
         font-size: var(--text-sm);
 
         @screen lg {
@@ -74,3 +77,6 @@
         }
     }
 }
+
+
+
