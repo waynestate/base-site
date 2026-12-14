@@ -21,3 +21,4 @@ import './modules/carousel';
 import './modules/video-hero';
 import './modules/under-menu';
 import './modules/tabs';
+import './modules/profile-modal';
