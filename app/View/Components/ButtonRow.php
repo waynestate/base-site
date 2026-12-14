@@ -30,6 +30,14 @@ class ButtonRow extends BaseComponent
         $this->colCountMd = ! empty($component['columns']) && count($data) > 1 ? (count($data) % 2 == 0 ? '2' : '3') : '';
         $this->colCountXl = ! empty($component['columns']) ? $component['columns'] : '3';
 
+        $this->allClasses = self::buttonClasses($data, $component);
+    }
+
+    /**
+     * The classes every button gets: its style from the last button option that names one (the component's option overrides each button's), its size and its width.
+     */
+    public static function buttonClasses(array $data, array $component): string
+    {
         $buttonClass = '';
         foreach ($data as $button) {
             foreach (self::BUTTON_CLASSES as $type => $class) {
@@ -44,6 +52,6 @@ class ButtonRow extends BaseComponent
         $sizeClass = ! empty($component['buttonSize']) ? 'button--' . $component['buttonSize'] : '';
         $widthClass = ! empty($component['columns']) && $component['columns'] === 1 ? '' : 'w-full';
 
-        $this->allClasses = implode(' ', array_filter([$buttonClass, $sizeClass, $widthClass]));
+        return implode(' ', array_filter([$buttonClass, $sizeClass, $widthClass]));
     }
 }

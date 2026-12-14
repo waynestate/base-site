@@ -18,21 +18,7 @@
         "image" => "/path/to/image.png", // Optional fallback image.
     ]
 --}}
-@props([
-    'data' => [],
-    'component' => [],
-])
 @if(!empty($component['list']) && !empty($component['form_id']) && !empty($component['sitekey']))
-    @php
-        $item = current($data) ?: [];
-        $formId = 'form-'.$component['form_id'];
-        $headingLevel = !empty($component['heading']) ? 'h3' : 'h2';
-        $headingText = $item['title'] ?? $component['formHeading'] ?? 'Subscribe to our mailing list';
-        $image = $item['relative_url'] ?? $component['image'] ?? null;
-        $imageAlt = $item['filename_alt_text'] ?? 'decorative';
-        $actionUrl = 'https://forms.wayne.edu/subscriptions/?'.http_build_query(array_merge(['list' => $component['list']], $component['campaign'] ?? []));
-    @endphp
-
     <div class="flex flex-col md:flex-row md:items-center">
         @if(!empty($image))
             <div class="w-32 md:w-40 mx-auto md:mx-0 shrink-0 mb-6 md:mb-0">

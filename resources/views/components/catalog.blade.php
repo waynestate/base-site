@@ -1,11 +1,6 @@
 {{--
     $item => single // ['title', 'excerpt', 'description', 'link', 'filename_url', 'filename_alt_text']
 --}}
-@props([
-    'data' => [],
-    'component' => [],
-])
-
 <section>
     @if(!empty($component['groupByOptions']) && $component['groupByOptions'] === true)
         @foreach($data as $group => $group_items)

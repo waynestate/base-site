@@ -10,13 +10,8 @@
     ]
 
     // Debug to see component config
-    @php dump($component) @endphp
+    @dump($component)
 --}}
-@props([
-    'data' => [],
-    'component' => [],
-])
-
 @foreach($data as $item)
-    @php dump($item) @endphp
+    @dump($item)
 @endforeach

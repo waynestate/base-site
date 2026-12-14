@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\View\Components\ListservSubscribeRow;
+use Illuminate\Support\Facades\Blade;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -10,13 +12,13 @@ final class ListservSubscribeTest extends TestCase
     #[Test]
     public function listserv_subscribe_does_not_render_when_required_config_is_missing(): void
     {
-        $rendered = view('components.listserv-subscribe-row', [
+        $rendered = Blade::renderComponent(app(ListservSubscribeRow::class, [
             'data' => [],
             'component' => [
                 'list' => 'test-list',
                 // missing form_id and sitekey
             ],
-        ])->render();
+        ]));
 
         $this->assertEmpty(trim($rendered));
     }
@@ -24,7 +26,7 @@ final class ListservSubscribeTest extends TestCase
     #[Test]
     public function listserv_subscribe_renders_form_action_and_hidden_fields(): void
     {
-        $rendered = view('components.listserv-subscribe-row', [
+        $rendered = Blade::renderComponent(app(ListservSubscribeRow::class, [
             'data' => [
                 [
                     'title' => 'Join our listserv',
@@ -36,7 +38,7 @@ final class ListservSubscribeTest extends TestCase
                 'form_id' => '1234',
                 'sitekey' => 'test-site-key',
             ],
-        ])->render();
+        ]));
 
         // Form action
         $this->assertStringContainsString('action="https://forms.wayne.edu/subscriptions/?list=my-newsletter"', $rendered);
@@ -59,7 +61,7 @@ final class ListservSubscribeTest extends TestCase
     #[Test]
     public function listserv_subscribe_includes_campaign_parameters_in_form_action(): void
     {
-        $rendered = view('components.listserv-subscribe-row', [
+        $rendered = Blade::renderComponent(app(ListservSubscribeRow::class, [
             'data' => [],
             'component' => [
                 'list' => 'my-newsletter',
@@ -70,7 +72,7 @@ final class ListservSubscribeTest extends TestCase
                     'utm_medium' => 'web',
                 ],
             ],
-        ])->render();
+        ]));
 
         $this->assertStringContainsString('action="https://forms.wayne.edu/subscriptions/?list=my-newsletter&amp;utm_source=base&amp;utm_medium=web"', $rendered);
     }
@@ -78,7 +80,7 @@ final class ListservSubscribeTest extends TestCase
     #[Test]
     public function listserv_subscribe_renders_h2_heading_when_no_outer_heading(): void
     {
-        $rendered = view('components.listserv-subscribe-row', [
+        $rendered = Blade::renderComponent(app(ListservSubscribeRow::class, [
             'data' => [
                 [
                     'title' => 'Subscribe to the WSU Digest',
@@ -89,7 +91,7 @@ final class ListservSubscribeTest extends TestCase
                 'form_id' => '5678',
                 'sitekey' => 'test-site-key',
             ],
-        ])->render();
+        ]));
 
         $this->assertStringContainsString('<h2 class="mb-2">', $rendered);
         $this->assertStringContainsString('Subscribe to the WSU Digest', $rendered);
@@ -99,7 +101,7 @@ final class ListservSubscribeTest extends TestCase
     #[Test]
     public function listserv_subscribe_renders_h3_heading_when_outer_heading_exists(): void
     {
-        $rendered = view('components.listserv-subscribe-row', [
+        $rendered = Blade::renderComponent(app(ListservSubscribeRow::class, [
             'data' => [
                 [
                     'title' => 'Inner Subscription Title',
@@ -111,7 +113,7 @@ final class ListservSubscribeTest extends TestCase
                 'form_id' => '5678',
                 'sitekey' => 'test-site-key',
             ],
-        ])->render();
+        ]));
 
         $this->assertStringContainsString('<h3 class="mb-2">', $rendered);
         $this->assertStringContainsString('Inner Subscription Title', $rendered);
@@ -120,7 +122,7 @@ final class ListservSubscribeTest extends TestCase
     #[Test]
     public function listserv_subscribe_falls_back_to_form_heading_or_default(): void
     {
-        $rendered = view('components.listserv-subscribe-row', [
+        $rendered = Blade::renderComponent(app(ListservSubscribeRow::class, [
             'data' => [],
             'component' => [
                 'list' => 'digest',
@@ -128,18 +130,18 @@ final class ListservSubscribeTest extends TestCase
                 'sitekey' => 'test-site-key',
                 'formHeading' => 'Custom Form Heading',
             ],
-        ])->render();
+        ]));
 
         $this->assertStringContainsString('Custom Form Heading', $rendered);
 
-        $defaultRendered = view('components.listserv-subscribe-row', [
+        $defaultRendered = Blade::renderComponent(app(ListservSubscribeRow::class, [
             'data' => [],
             'component' => [
                 'list' => 'digest',
                 'form_id' => '5678',
                 'sitekey' => 'test-site-key',
             ],
-        ])->render();
+        ]));
 
         $this->assertStringContainsString('Subscribe to our mailing list', $defaultRendered);
     }
@@ -147,7 +149,7 @@ final class ListservSubscribeTest extends TestCase
     #[Test]
     public function listserv_subscribe_renders_description_when_present(): void
     {
-        $rendered = view('components.listserv-subscribe-row', [
+        $rendered = Blade::renderComponent(app(ListservSubscribeRow::class, [
             'data' => [
                 [
                     'title' => 'Subscribe',
@@ -159,7 +161,7 @@ final class ListservSubscribeTest extends TestCase
                 'form_id' => '5678',
                 'sitekey' => 'test-site-key',
             ],
-        ])->render();
+        ]));
 
         $this->assertStringContainsString('<p>Monthly news and insights.</p>', $rendered);
     }
@@ -167,7 +169,7 @@ final class ListservSubscribeTest extends TestCase
     #[Test]
     public function listserv_subscribe_collapses_image_column_when_no_image(): void
     {
-        $rendered = view('components.listserv-subscribe-row', [
+        $rendered = Blade::renderComponent(app(ListservSubscribeRow::class, [
             'data' => [
                 [
                     'title' => 'Subscribe',
@@ -178,7 +180,7 @@ final class ListservSubscribeTest extends TestCase
                 'form_id' => '5678',
                 'sitekey' => 'test-site-key',
             ],
-        ])->render();
+        ]));
 
         $this->assertStringNotContainsString('<img', $rendered);
     }
@@ -186,7 +188,7 @@ final class ListservSubscribeTest extends TestCase
     #[Test]
     public function listserv_subscribe_renders_image_when_provided(): void
     {
-        $rendered = view('components.listserv-subscribe-row', [
+        $rendered = Blade::renderComponent(app(ListservSubscribeRow::class, [
             'data' => [
                 [
                     'title' => 'Subscribe',
@@ -199,7 +201,7 @@ final class ListservSubscribeTest extends TestCase
                 'form_id' => '5678',
                 'sitekey' => 'test-site-key',
             ],
-        ])->render();
+        ]));
 
         $this->assertStringContainsString('src="/images/newsletter.png"', $rendered);
         $this->assertStringContainsString('alt="Newsletter illustration"', $rendered);

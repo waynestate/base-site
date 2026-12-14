@@ -1,8 +1,3 @@
-@props([
-    'hero' => [],
-    'class' => null,
-    'base' => [],
-])
 @if(!empty($hero['data']))
     <section id="hero" @class([
              'GTM-hero',

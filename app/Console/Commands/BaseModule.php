@@ -71,6 +71,12 @@ class BaseModule extends Command
 
         Storage::disk('base')->put('resources/views/components/'.$this->lowercase.'.blade.php', $this->stub);
         $this->line('resources/views/components/'.$this->lowercase.'.blade.php written successfully.');
+
+        $this->initializeStub('component-class');
+        $this->localizeStub();
+
+        Storage::disk('base')->put('app/View/Components/'.$this->camelcase.'.php', $this->stub);
+        $this->line('app/View/Components/'.$this->camelcase.'.php written successfully.');
     }
 
     protected function styleguideController()
