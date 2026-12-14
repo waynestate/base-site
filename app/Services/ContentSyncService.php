@@ -8,10 +8,11 @@ use Waynestate\Api\News;
 
 class ContentSyncService
 {
+    protected ?News $newsApi = null;
+
     public function __construct(
         protected ContentStore $store,
         protected Connector $wsuApi,
-        protected News $newsApi,
         protected SitemapGenerator $sitemap,
     ) {
         // Waynestate\Api\Connector reads $_SERVER['HTTP_HOST'] and $_SERVER['REQUEST_URI'] for Referer
@@ -21,6 +22,11 @@ class ContentSyncService
         if (empty($_SERVER['REQUEST_URI'])) {
             $_SERVER['REQUEST_URI'] = '/';
         }
+    }
+
+    protected function newsApi(): News
+    {
+        return $this->newsApi ??= app(News::class);
     }
 
     /**
@@ -443,7 +449,7 @@ class ContentSyncService
         $totalTopics = 0;
 
         foreach ($appIds as $appId) {
-            $topicsResponse = $this->newsApi->request('topics', [
+            $topicsResponse = $this->newsApi()->request('topics', [
                 'application_ids' => $appId,
                 'method' => 'topics',
             ]);
@@ -466,7 +472,7 @@ class ContentSyncService
                     $params['updated_since'] = $since;
                 }
 
-                $response = $this->newsApi->request('articles', $params);
+                $response = $this->newsApi()->request('articles', $params);
                 if (! is_array($response) || empty($response['data'])) {
                     break;
                 }
@@ -493,7 +499,7 @@ class ContentSyncService
      */
     public function syncArticle(int $articleId, int $applicationId): bool
     {
-        $response = $this->newsApi->request('articles/'.$articleId, [
+        $response = $this->newsApi()->request('articles/'.$articleId, [
             'method' => 'articles/'.$articleId,
             'application_ids' => $applicationId,
         ]);
