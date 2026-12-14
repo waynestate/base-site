@@ -417,6 +417,10 @@ class ProfileRepository implements ProfileRepositoryContract
                 'Last Name',
                 'Suffix',
             ]),
+            //Build modal fields
+            'modal_fields' => config('base.profile.modal_fields', [
+                'Title',
+            ]),
         ];
     }
 

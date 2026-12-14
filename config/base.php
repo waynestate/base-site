@@ -410,6 +410,7 @@ $global_config = [
 
         'modal_fields' => [
             'Title',
+            'Email',
         ],
 
         /*

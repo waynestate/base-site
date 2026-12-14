@@ -37,17 +37,12 @@
         </ul>
     @else
         <ul class="grid {{ $gridCols }} gap-x-6 md:gap-x-8 gap-y-4 lg:gap-y-6 mb-12">
-            @forelse($profiles as $key => $profile)
+            @forelse($profiles as $profile)
                 <li class="block">
-                    <a class="js-imageDropdownToggle" id="item-{{ $key }}-toggle" href="#item-{{ $key }}">
-                        <div>here</div>
-                        @include('components.profile')
-                    </a>
-                    <div class="profile-dropdown__panel js-imageDropdownPanel" id="item-{{ $key }}">
-                        @include('components.profile-modal')
-                    </div>
+                    @php($profileModalId = 'profile-modal-' . $loop->index)
+                    @include('components.profile', ['profileModalId' => $profileModalId])
+                    @include('components.profile-modal', ['profileModalId' => $profileModalId])
                 </li>
-
             @empty
                 <li>No profiles found.</li>
             @endforelse

@@ -1,7 +1,7 @@
 {{--
 $profile => array // ['First Name, Last Name, Title, link']
 --}}
-<a href="{{ $profile['link'] }}" class="group block">
+<a href="{{ $profile['link'] }}" class="group block"@if(!empty($profileModalId)) data-profile-modal="{{ $profileModalId }}"@endif>
     <div class="aspect-portrait mb-1">
         @image(!empty($profile['data']['Picture']['url']) ? $profile['data']['Picture']['url'] : '/_resources/images/no-photo.svg', '', 'h-full w-full object-cover object-center')
     </div>

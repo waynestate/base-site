@@ -1,58 +1,32 @@
 (function() {
     "use strict";
 
-    const toggles = document.querySelectorAll('.js-imageDropdownToggle');
-    const panels = document.querySelectorAll('.js-imageDropdownPanel');
-
-    if (toggles.length === 0) return;
-
-    const closeAll = () => {
-        panels.forEach(panel => panel.setAttribute('hidden', ''));
-        toggles.forEach(toggle => toggle.setAttribute('aria-expanded', 'false'));
-    };
-
-    // Without JavaScript the panels are visible and the links jump to them,
-    // so the button semantics and hidden state are only applied once it is running
-    toggles.forEach(toggle => {
-        toggle.setAttribute('role', 'button');
-        toggle.setAttribute('aria-controls', toggle.hash.slice(1));
-    });
-    closeAll();
+    const toggles = document.querySelectorAll('[data-profile-modal]');
 
     toggles.forEach(toggle => {
-        const panel = document.getElementById(toggle.getAttribute('aria-controls'));
-        if (!panel) return;
+        const modal = document.getElementById(toggle.getAttribute('data-profile-modal'));
+
+        // Keep the profile link working when dialogs are unavailable.
+        if (!modal || typeof modal.showModal !== 'function') return;
+
+        toggle.setAttribute('aria-haspopup', 'dialog');
+        toggle.setAttribute('aria-controls', modal.id);
 
         toggle.addEventListener('click', e => {
-            // Don't change the URL
+            // Preserve opening the profile page in another tab or window.
+            if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
+
             e.preventDefault();
-
-            const wasOpen = toggle.getAttribute('aria-expanded') === 'true';
-
-            // Only one panel is open at a time
-            closeAll();
-
-            if (!wasOpen) {
-                panel.removeAttribute('hidden');
-                toggle.setAttribute('aria-expanded', 'true');
-                // Both cards in a row come before their panels in the tab order, so move focus to the panel
-                panel.focus();
-            }
+            if (!modal.open) modal.showModal();
         });
 
-        // Links with role="button" also activate with the space bar
-        toggle.addEventListener('keydown', e => {
-            if (e.key === ' ') {
-                e.preventDefault();
-                toggle.click();
-            }
-        });
+        modal.addEventListener('click', e => {
+            if (e.target !== modal) return;
 
-        // Escape closes the panel and returns focus to the card that opened it
-        panel.addEventListener('keydown', e => {
-            if (e.key === 'Escape') {
-                closeAll();
-                toggle.focus();
+            const bounds = modal.getBoundingClientRect();
+            if (e.clientX < bounds.left || e.clientX > bounds.right ||
+                e.clientY < bounds.top || e.clientY > bounds.bottom) {
+                modal.close();
             }
         });
     });
