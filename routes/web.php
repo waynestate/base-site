@@ -19,8 +19,8 @@ use App\Http\Controllers\WildCardController;
 Route::get('{any?}view/{title}-{id}', [PromoController::class, 'show'])
     ->where(['any' => '.*', 'title' => '.+', 'id' => '\d+']);
 
-// Profile view
-Route::get('{any?}profile/{accessid?}', [ProfileController::class, 'show'])
+// Profile views
+Route::get('{any?}'.config('base.profile.profile_view_route', 'profile').'/{accessid?}', [ProfileController::class, 'show'])
     ->where(['any' => '.*', 'accessid' => '[a-zA-Z]{2}\d{4}']);
 
 // News listing by topic

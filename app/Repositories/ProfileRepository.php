@@ -60,7 +60,12 @@ class ProfileRepository implements ProfileRepositoryContract
         // Build the link
         if (empty($profile_listing['error'])) {
             $profile_listing = collect($profile_listing)->map(function ($item) use ($subsite_url) {
-                $item['link'] = '/'.$subsite_url.'profile/'.$item['data']['AccessID'];
+
+                if ($subsite_url) {
+                    $item['link'] = '/'.$subsite_url.'profile/'.$item['data']['AccessID'];
+                } else {
+                    $item['link'] = '/'.config('base.profile.profile_view_route', 'profile').'/'.$item['data']['AccessID'];
+                }
 
                 $item['full_name'] = $this->getPageTitleFromName(['profile' => $item]);
 
