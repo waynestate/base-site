@@ -4,6 +4,23 @@ namespace App\View\Components;
 
 use Illuminate\Support\Str;
 
+/**
+ * Button row
+ *
+ * A row of buttons, one per promo item, shown only when the item has a link.
+ *
+ * @group Buttons
+ * @item title                   Button text
+ * @item link                    Where the button goes; no link, no button
+ * @item excerpt                 Optional second line of text
+ * @item option                  Button style: Default, Green, Green gradient or Image
+ * @item relative_url            Icon beside the text, or the whole button when the style is Image
+ * @item filename_alt_text       Alt text for that image (an Image button falls back to the title)
+ * @item secondary_relative_url  Image button only: SVG drawn over the image, the same size
+ * @item secondary_alt_text      Alt text for that overlay
+ * @setting columns              Buttons per row on wide screens, 1 to 4 (default 3); 1 keeps buttons their natural width
+ * @setting buttonSize           large for bigger buttons
+ */
 class ButtonRow extends BaseComponent
 {
     /**

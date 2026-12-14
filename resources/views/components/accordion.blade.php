@@ -1,6 +1,3 @@
-{{--
-    $items => array // ['title', 'description']
---}}
 <ul class="accordion">
     @foreach($data as $item)
         <li>
