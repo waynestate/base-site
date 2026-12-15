@@ -15,12 +15,12 @@ class BaseComponents extends Command
     /**
      * Arrays a component reads that aren't its items.
      */
-    private const NOT_ITEMS = ['base', 'component', 'data', 'hero', 'this'];
+    private const NOT_ITEMS = ['base', 'component', 'data', 'extracted', 'hero', 'promos', 'this'];
 
     /**
-     * Item fields nobody enters: IDs read only to build an anchor, and the fields HeroRepository adds.
+     * Other code that reads a component's items and settings, by view name.
      */
-    private const SKIPPED_FIELDS = ['event_id', 'hero_classes', 'hero_type', 'id', 'promo_item_id'];
+    private const EXTRA_SOURCES = ['hero' => 'Repositories/HeroRepository.php'];
 
     public function handle(): int
     {
@@ -80,9 +80,9 @@ class BaseComponents extends Command
             $problems[] = ($metadata['group'] === '' ? 'No @group' : "Unknown @group {$metadata['group']}") . ': use one of ' . implode(', ', ComponentMetadata::GROUPS);
         }
 
-        [$items, $settings] = $this->reads($name);
+        [$items, $settings, $derived] = $this->reads($name);
 
-        foreach (array_diff($items, array_keys($metadata['items'])) as $key) {
+        foreach (array_diff($items, array_keys($metadata['items']), array_keys(ComponentMetadata::shared()['items']), $derived) as $key) {
             $problems[] = "Reads item field '{$key}' with no @item line";
         }
 
@@ -90,7 +90,7 @@ class BaseComponents extends Command
             $problems[] = "@item {$key} isn't read by the class or its views";
         }
 
-        foreach (array_diff($settings, array_keys($metadata['settings']), array_keys(ComponentMetadata::shared())) as $key) {
+        foreach (array_diff($settings, array_keys($metadata['settings']), array_keys(ComponentMetadata::shared()['settings']), $derived) as $key) {
             $problems[] = "Reads setting '{$key}' with no @setting line";
         }
 
@@ -102,19 +102,23 @@ class BaseComponents extends Command
     }
 
     /**
-     * The item fields and settings a component reads, from its class, its view and the partials that view includes.
+     * The item fields and settings a component reads, from its class, its view and the partials that view includes,
+     * and the keys that code or the promo parser sets itself, which nobody enters.
      */
     private function reads(string $name): array
     {
         $source = preg_replace(['#/\*.*?\*/#s', '#^\s*//[^\n]*#m'], '', file_get_contents(app_path('View/Components/' . Str::studly($name) . '.php')))
-            . $this->view('components/' . $name);
+            . $this->view('components/' . $name)
+            . (isset(self::EXTRA_SOURCES[$name]) ? file_get_contents(app_path(self::EXTRA_SOURCES[$name])) : '');
 
-        preg_match_all('/\$component\[[\'"](\w+)[\'"]\]/', $source, $settings);
+        preg_match_all('/(?:\$component|\[\'component\'\])\[[\'"](\w+)[\'"]\]/', $source, $settings);
         preg_match_all('/(?:\$|->)(\w+)\[[\'"](\w+)[\'"]\]/', $source, $reads, PREG_SET_ORDER);
 
-        $items = array_map(fn (array $read) => $read[2], array_filter($reads, fn (array $read) => ! in_array($read[1], self::NOT_ITEMS, true) && ! in_array($read[2], self::SKIPPED_FIELDS, true)));
+        preg_match_all('/\[[\'"](\w+)[\'"]\](?:\[\])?\s*=(?![=>])/', $source . file_get_contents(base_path('vendor/waynestate/parse-promos/src/ParsePromos.php')), $derived);
 
-        return [array_values(array_unique($items)), array_values(array_unique($settings[1]))];
+        $items = array_map(fn (array $read) => $read[2], array_filter($reads, fn (array $read) => ! in_array($read[1], self::NOT_ITEMS, true)));
+
+        return [array_values(array_unique($items)), array_values(array_unique($settings[1])), array_values(array_unique($derived[1]))];
     }
 
     /**
@@ -128,7 +132,7 @@ class BaseComponents extends Command
     }
 
     /**
-     * A view's source followed by the source of every view it includes, once each.
+     * A view's source followed by the source of every view it includes or renders with an <x-...> tag, once each.
      */
     private function view(string $name, array &$seen = []): string
     {
@@ -144,7 +148,9 @@ class BaseComponents extends Command
 
         preg_match_all('/@include(?:If|When|Unless|First)?\(\s*[\'"]([^\'"]+)[\'"]/', $source, $includes);
 
-        foreach ($includes[1] as $include) {
+        preg_match_all('/<x-([\w.-]+)/', $source, $tags);
+
+        foreach ([...$includes[1], ...array_map(fn (string $tag) => 'components/' . $tag, $tags[1])] as $include) {
             $source .= $this->view($include, $seen);
         }
 

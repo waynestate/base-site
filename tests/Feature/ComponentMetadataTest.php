@@ -33,7 +33,8 @@ final class ComponentMetadataTest extends TestCase
         $this->assertCount(27, $components);
         $this->assertSame('Events row', $components['events-row']['name']);
         $this->assertArrayNotHasKey('base-component', $components);
-        $this->assertArrayHasKey('heading', ComponentMetadata::shared());
+        $this->assertArrayHasKey('heading', ComponentMetadata::shared()['settings']);
+        $this->assertArrayHasKey('promo_item_id', ComponentMetadata::shared()['items']);
     }
 
     #[Test]

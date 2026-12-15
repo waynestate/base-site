@@ -57,7 +57,7 @@ final class ComponentMetadata
      */
     public static function shared(): array
     {
-        return self::for(BaseComponent::class)['settings'];
+        return array_intersect_key(self::for(BaseComponent::class), array_flip(['items', 'settings']));
     }
 
     public static function for(string $class): array
