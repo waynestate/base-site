@@ -18,8 +18,14 @@ use Illuminate\Support\Str;
  * @item filename_alt_text       Alt text for that image (an Image button falls back to the title)
  * @item secondary_relative_url  Image button only: SVG drawn over the image, the same size
  * @item secondary_alt_text      Alt text for that overlay
- * @setting columns              Buttons per row on wide screens, 1 to 4 (default 3); 1 keeps buttons their natural width
- * @setting buttonSize           large for bigger buttons
+ * @setting id               Promo group ID that supplies the items
+ * @setting config           Promo group filters, separated by | (e.g. limit:3|randomize)
+ * @setting singlePromoView  true links each item that has no link to its own promo page
+ * @setting showTitle        false hides every item's title
+ * @setting showExcerpt      false hides every item's excerpt
+ * @setting option           Button style for every button, overriding each item's option
+ * @setting columns          Buttons per row on wide screens, 1 to 4 (default 3); 1 keeps buttons their natural width
+ * @setting buttonSize       large for bigger buttons
  */
 class ButtonRow extends BaseComponent
 {

@@ -1,6 +1,3 @@
-{{--
-    $data => array // ['title', 'excerpt', 'description', 'relative_url', 'filename_alt_text', 'link']
---}}
 @foreach($data as $item)
     @if (!empty($item['link']))
         <a href="{{ $item['link'] }}" class="group" aria-labelledby="{{ $titleId($item) }}">

@@ -1,6 +1,3 @@
-{{--
-    $item => array // ['title', 'link', 'excerpt', 'relative_url', 'filename_alt_text']
---}}
 <div class="tabs">
     <x-accordion :data="$data" />
 

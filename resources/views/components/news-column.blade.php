@@ -1,8 +1,3 @@
-{{--
-    $articles => array // ['link', 'title']
-    $url => string '/news/'
-    $link_text => string // 'More news'
---}}
 @if(!empty($data))
     <ul class="news-column__items">
         @foreach($data as $item)

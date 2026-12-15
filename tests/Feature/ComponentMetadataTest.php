@@ -12,11 +12,6 @@ use Tests\TestCase;
  */
 final class ComponentMetadataTest extends TestCase
 {
-    /**
-     * Components whose docblocks are written. Once every component has one, check them all instead.
-     */
-    private const DOCUMENTED = ['accordion', 'button-row', 'events-row'];
-
     #[Test]
     public function it_reads_a_component_docblock(): void
     {
@@ -27,7 +22,7 @@ final class ComponentMetadataTest extends TestCase
         $this->assertStringStartsWith('Headings that each open', $metadata['purpose']);
         $this->assertSame('Heading on the closed accordion', $metadata['items']['title']);
         $this->assertSame('Image position: Left, Center or Right (default Right)', $metadata['items']['option']);
-        $this->assertSame([], $metadata['settings']);
+        $this->assertSame("Image position for every item, overriding each item's option", $metadata['settings']['option']);
     }
 
     #[Test]
@@ -42,16 +37,8 @@ final class ComponentMetadataTest extends TestCase
     }
 
     #[Test]
-    public function documented_components_match_their_code(): void
+    public function every_component_docblock_matches_its_code(): void
     {
-        $this->artisan('base:components', ['components' => self::DOCUMENTED])->assertSuccessful();
-    }
-
-    #[Test]
-    public function the_check_fails_for_a_component_without_a_docblock(): void
-    {
-        $this->artisan('base:components', ['components' => ['tabs']])
-            ->expectsOutputToContain('No name')
-            ->assertFailed();
+        $this->artisan('base:components')->assertSuccessful();
     }
 }
