@@ -1,6 +1,10 @@
 .gallery {
     &__item {
-        @apply block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-green;
+        @apply block focus-visible:outline outline-2 outline-green focus-visible:outline-offset-4 focus-visible:rounded-sm;
+
+        img {
+            @apply transition duration-500 ease-out;
+        }
 
         &:hover,
         &:focus {
@@ -8,11 +12,33 @@
                 @apply underline;
             }
         }
+
+        &:hover img,
+        &:focus-visible img {
+            @apply brightness-110 ease-in;
+        }
     }
 
     &__title {
-        @apply mt-1 font-bold;
+        @apply mt-2 font-bold;
     }
+}
+
+/* Optional bottom border. It is always there so nothing moves when it turns gold. Touch screens can't hover, so small screens show it */
+.gallery-gold-border .gallery__item {
+    img {
+        @apply border-b-8 border-b-gold lg:border-b-gray-100;
+    }
+
+    &:hover img,
+    &:focus-visible img {
+        @apply border-b-gold-500;
+    }
+}
+
+/* Hidden on screen only, so the links keep their names and the lightbox keeps its captions */
+.gallery-hide-titles .gallery__title {
+    @apply sr-only;
 }
 
 /* Image with the caption right under it, centered on the screen. Base forces figures to display: table, so flex is set here */
@@ -37,13 +63,47 @@
     }
 
     figcaption {
-        @apply static order-2 p-3 text-lg text-center not-italic leading-snug text-white bg-transparent;
+        @apply static order-2 p-3 text-xl text-center not-italic leading-snug text-white bg-transparent;
     }
 }
 
 /* The library removes the focus outline from its buttons, so keyboard users can't see where they are */
 #baguetteBox-overlay button:focus-visible {
-    @apply outline-2 outline-offset-2 outline-white;
+    @apply outline-2 outline-white;
+
+    /* Inside the button, so the white ring still shows over a light image */
+    outline-offset: -3px;
+    outline-style: solid;
+}
+
+/* Bring the arrows in from the edges */
+#baguetteBox-overlay #previous-button {
+    left: max(1.5rem, 2%);
+}
+
+#baguetteBox-overlay #next-button {
+    right: max(1.5rem, 2%);
+}
+
+#baguetteBox-overlay #previous-button,
+#baguetteBox-overlay #next-button,
+#baguetteBox-overlay #close-button {
+    background-color: rgb(0 0 0 / 50%);
+
+    polyline,
+    g {
+        stroke: theme('colors.white');
+    }
+}
+
+/* Darken the buttons on hover and keyboard focus. The ids are needed to beat the library's styles */
+#baguetteBox-overlay #previous-button,
+#baguetteBox-overlay #next-button,
+#baguetteBox-overlay #close-button {
+    &:hover,
+    &:focus-visible {
+        background-color: rgb(0 0 0 / 90%);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
