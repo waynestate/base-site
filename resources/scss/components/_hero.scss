@@ -173,10 +173,6 @@
     &--buttons {
         #{$c}__buttons {
             @apply relative mt-5;
-
-            .button {
-                @apply lg:text-lg;
-            }
         }
 
         #{$c}__title {
@@ -213,14 +209,6 @@
 
                 li {
                     @apply w-full lg:shrink-0;
-
-                    .button {
-                        @apply text-sm xl:text-lg px-8;
-                    }
-                    
-                    .button__title {
-                        @apply text-sm xl:text-lg;
-                    }
                 }
 
             }
