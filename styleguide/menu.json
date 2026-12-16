@@ -194,9 +194,29 @@
                         "is_active": 1,
                         "page_id": 114100200,
                         "target": "",
-                        "display_name": "Large",
+                        "display_name": "Sizing",
                         "class_name": "",
-                        "relative_url": "/styleguide/component/buttonslarge",
+                        "relative_url": "/styleguide/component/buttons/sizing",
+                        "submenu": []
+                    },
+                    "114100300": {
+                        "menu_item_id": 114100300,
+                        "is_active": 1,
+                        "page_id": 114100300,
+                        "target": "",
+                        "display_name": "Button row",
+                        "class_name": "",
+                        "relative_url": "/styleguide/component/buttons/row",
+                        "submenu": []
+                    },
+                    "114100400": {
+                        "menu_item_id": 114100400,
+                        "is_active": 1,
+                        "page_id": 114100400,
+                        "target": "",
+                        "display_name": "Button column",
+                        "class_name": "",
+                        "relative_url": "/styleguide/component/buttons/column",
                         "submenu": []
                     }
                 }

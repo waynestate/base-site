@@ -4,7 +4,7 @@ namespace Styleguide\Pages;
 
 use Factories\Page as PageFactory;
 
-class ComponentButtonsLarge extends Page
+class ComponentButtonsSizing extends Page
 {
     /**
      * {@inheritdoc}
@@ -13,7 +13,7 @@ class ComponentButtonsLarge extends Page
     {
         return app(PageFactory::class)->create(1, true, [
             'page' => [
-                'controller' => 'ComponentButtonsController',
+                'controller' => 'ComponentButtonsSizingController',
                 'title' => 'Large buttons',
                 'id' => 114100200,
                 'content' => [
