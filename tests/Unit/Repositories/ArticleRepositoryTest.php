@@ -308,7 +308,10 @@ final class ArticleRepositoryTest extends TestCase
     #[Test]
     public function finding_article_when_news_api_rate_limits_should_fall_back_to_last_good_article(): void
     {
-        config(['cache.ttl' => 60]);
+        config([
+            'cache.ttl' => 60,
+            'cache.ttls.article' => 60,
+        ]);
 
         $id = $this->faker->numberBetween(1, 100);
         $application_id = $this->faker->numberBetween(1, 100);

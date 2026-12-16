@@ -123,7 +123,10 @@ final class TopicRepositoryTest extends TestCase
     #[Test]
     public function getting_topics_with_exception_should_fall_back_to_last_good_topics(): void
     {
-        config(['cache.ttl' => 60]);
+        config([
+            'cache.ttl' => 60,
+            'cache.ttls.article' => 60,
+        ]);
 
         $return = app(Topic::class)->create(5);
 

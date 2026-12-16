@@ -157,6 +157,7 @@ final class CachePrefixTest extends TestCase
 
         config([
             'cache.ttl' => 600,
+            'cache.ttls.article' => 604800,
             'cache.ttls.articles' => null,
         ]);
 
@@ -166,16 +167,22 @@ final class CachePrefixTest extends TestCase
         $newsApi->shouldReceive('request')->andReturn(['data' => []]);
 
         app(ArticleRepository::class, ['newsApi' => $newsApi, 'cache' => $cache])->listing(1);
+        $listing_keys = array_values(array_filter(array_keys($this->captured), fn ($key) => !str_starts_with($key, 'stale_')));
+        $this->assertCount(1, $listing_keys);
+        $this->assertStringStartsWith('articles.', $listing_keys[0]);
+        $this->assertFreshTtl(600, $listing_keys[0]);
+
         app(ArticleRepository::class, ['newsApi' => $newsApi, 'cache' => $cache])->find(1, 1);
         app(TopicRepository::class, ['newsApi' => $newsApi, 'cache' => $cache])->listing(1);
         app(TopicRepository::class, ['newsApi' => $newsApi, 'cache' => $cache])->find('science');
 
         $primary_keys = array_values(array_filter(array_keys($this->captured), fn ($key) => !str_starts_with($key, 'stale_')));
-        $this->assertCount(4, $primary_keys);
+        $long_ttl_keys = array_values(array_diff($primary_keys, $listing_keys));
+        $this->assertCount(3, $long_ttl_keys);
 
-        foreach ($primary_keys as $key) {
+        foreach ($long_ttl_keys as $key) {
             $this->assertStringStartsWith('articles.', $key);
-            $this->assertFreshTtl(600, $key);
+            $this->assertFreshTtl(604800, $key);
         }
     }
 

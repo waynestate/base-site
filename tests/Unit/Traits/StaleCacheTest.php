@@ -321,11 +321,13 @@ final class StaleCacheTest extends TestCase
         config([
             'cache.ttl' => 600,
             'cache.ttls.promos' => null,
+            'cache.ttls.article' => null,
             'cache.ttls.articles' => null,
             'cache.ttls.calendar' => null,
         ]);
 
         $this->assertSame(600, $this->subject()->resolveTtl('promos'));
+        $this->assertSame(600, $this->subject()->resolveTtl('article'));
         $this->assertSame(600, $this->subject()->resolveTtl('articles'));
         $this->assertSame(600, $this->subject()->resolveTtl('calendar'));
     }

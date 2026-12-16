@@ -89,7 +89,7 @@ class ArticleRepository implements ArticleRepositoryContract
         $failure = null;
 
         // Fall back to the last good copy when the news API fails
-        $article['article'] = $this->rememberWithFallback('articles.'.$params['method'].md5(serialize($params)), $this->cacheTtl('articles'), function () use ($params, &$failure) {
+        $article['article'] = $this->rememberWithFallback('articles.'.$params['method'].md5(serialize($params)), $this->cacheTtl('article'), function () use ($params, &$failure) {
             try {
                 return $this->requestArticle($params);
             } catch (\Throwable $e) {
