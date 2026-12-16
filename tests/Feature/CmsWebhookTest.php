@@ -110,4 +110,27 @@ final class CmsWebhookTest extends TestCase
         $this->assertNull($store->findPageByPath('/'));
         $this->assertFileExists(config('content.sitemap_path'));
     }
+
+    #[Test]
+    public function it_returns_503_when_secret_is_unconfigured_and_supports_after_response_mode(): void
+    {
+        config(['content.webhook.secret' => '']);
+        $this->postJson('/_cms/sync', ['event' => 'page.updated', 'id' => 1])->assertStatus(503);
+
+        config([
+            'content.webhook.secret' => $this->secret,
+            'content.webhook.mode' => 'after_response',
+        ]);
+
+        $body = json_encode(['event' => 'page.deleted', 'id' => 999999]);
+        $sig = 'sha256='.hash_hmac('sha256', (string) $body, $this->secret);
+
+        $response = $this->call('POST', '/_cms/sync', [], [], [], [
+            'CONTENT_TYPE' => 'application/json',
+            'HTTP_X_WEBHOOK_SIGNATURE' => $sig,
+        ], (string) $body);
+
+        $response->assertStatus(202);
+        $response->assertJson(['status' => 'accepted', 'mode' => 'after_response']);
+    }
 }

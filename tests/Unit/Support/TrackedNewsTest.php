@@ -45,6 +45,17 @@ final class TrackedNewsTest extends TestCase
                 rtrim(base_path('storage/app/newsapi'), '/').'/',
                 $ref->getValue($news)
             );
+
+            // Explicit config array with relative cache path is also normalized
+            $explicit = new TrackedNews(new ApiCallCounter(), [
+                'key' => 'test',
+                'cache' => '../storage/app/newsapi/',
+                'endpoint' => '',
+            ]);
+            $this->assertSame(
+                rtrim(base_path('storage/app/newsapi'), '/').'/',
+                $ref->getValue($explicit)
+            );
         } finally {
             putenv($previous === false ? 'NEWS_API_CACHE' : 'NEWS_API_CACHE='.$previous);
         }

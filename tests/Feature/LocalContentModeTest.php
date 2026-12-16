@@ -246,4 +246,52 @@ final class LocalContentModeTest extends TestCase
             $response->assertHeader('X-Base-Api-Calls', '0');
         }
     }
+
+    #[Test]
+    public function repositories_and_helpers_operate_locally_with_zero_api_calls(): void
+    {
+        $store = app(ContentStore::class);
+        $store->upsertEvents(1696, 'fulllisting', [
+            ['event_id' => 1, 'end_date' => date('Y-m-d', strtotime('+2 days')), 'images' => []],
+        ]);
+        $store->upsertProfileGroups(1696, [
+            'results' => [10 => ['id' => 10, 'parent_id' => 0, 'display_name' => 'Faculty', 'display_order' => 1]],
+        ]);
+
+        // EventRepository::getEventsFullListing
+        $events = app(\App\Repositories\EventRepository::class)->getEventsFullListing(1696, 4);
+        $this->assertCount(1, $events['events']);
+
+        // HomepageRepository::getHomepagePromos
+        $homepagePromos = app(\App\Repositories\HomepageRepository::class)->getHomepagePromos([]);
+        $this->assertIsArray($homepagePromos);
+
+        // MenuRepository::getAllMenus with missing page_menu_id initializes empty array
+        $menus = app(\App\Repositories\MenuRepository::class)->getAllMenus(1696, null, 9999);
+        $this->assertSame([], $menus[9999]);
+
+        // ProfileRepository local listing, groups, and missing single profile
+        $profileRepo = app(\App\Repositories\ProfileRepository::class);
+        $this->assertCount(1, $profileRepo->getProfiles(1696, '10')['profiles']);
+        $this->assertArrayHasKey(10, $profileRepo->getDropdownOfGroups(1696)['dropdown_groups']);
+        $this->assertSame(['profile' => []], $profileRepo->getProfile(1696, 'zz9999'));
+
+        // TopicRepository::find (found + missing)
+        $topicRepo = app(\App\Repositories\TopicRepository::class);
+        $this->assertSame('Research', $topicRepo->find('research')['topic']['data']['name']);
+        $this->assertSame([], $topicRepo->find('does-not-exist')['topic']);
+
+        // using_local_content returns false for /styleguide URIs
+        $prevUri = $_SERVER['REQUEST_URI'] ?? null;
+        $_SERVER['REQUEST_URI'] = '/styleguide/buttons';
+        try {
+            $this->assertFalse(using_local_content());
+        } finally {
+            if ($prevUri === null) {
+                unset($_SERVER['REQUEST_URI']);
+            } else {
+                $_SERVER['REQUEST_URI'] = $prevUri;
+            }
+        }
+    }
 }
