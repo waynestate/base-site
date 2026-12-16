@@ -43,7 +43,8 @@ class ComponentGalleryController extends Controller
 "heading":"Gallery",
 "config":"randomize|limit:6",
 "columns":3, // 2, 3 or 4
-"imageRatio":"square" // Optional, "square", "4:3", "3:4" or "16:9"
+"imageRatio":"square", // Optional, "square", "4:3", "3:4" or "16:9"
+"classes":"gallery-hide-titles gallery-gold-border" // Optional, hide the titles under the images, add a bottom border that turns gold on hover
 }',
                         ],
                     ],
@@ -52,7 +53,7 @@ class ComponentGalleryController extends Controller
                         'promo_item_id' => 'promo_details',
                         'description' => '',
                         'table' => [
-                            'Title' => 'Caption shown in the lightbox and under the image.',
+                            'Title' => 'Caption shown in the lightbox and under the image. Still needed with "gallery-hide-titles", for the caption and screen readers.',
                             'Primary image' => 'Required. Items without an image are not shown. Minimum width of 1200px jpg, png so it looks sharp full size.',
                         ],
                     ],
@@ -78,10 +79,23 @@ class ComponentGalleryController extends Controller
                     'link' => '#',
                 ]),
                 'component' => [
-                    'heading' => 'Gallery, 4 columns, square images',
+                    'heading' => 'Gallery, 4 columns, square images, gold border',
                     'filename' => 'gallery',
                     'columns' => 4,
                     'imageRatio' => 'square',
+                    'classes' => 'gallery-gold-border',
+                ],
+            ],
+            'gallery-3' => [
+                'data' => app(GenericPromo::class)->create(6, false, [
+                    'excerpt' => '',
+                    'link' => '#',
+                ]),
+                'component' => [
+                    'heading' => 'Gallery, no titles',
+                    'filename' => 'gallery',
+                    'columns' => 3,
+                    'classes' => 'gallery-hide-titles',
                 ],
             ],
         ];

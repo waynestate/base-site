@@ -7,6 +7,9 @@
         "id" => 1234
         "columns" => 2, 3 or 4
         "imageRatio" => "square", "4:3", "3:4" or "16:9", optional, crops the thumbnails to one shape
+        "classes" => optional
+            "gallery-hide-titles" hides the titles under the thumbnails. They stay as lightbox captions and for screen readers
+            "gallery-gold-border" adds a bottom border to the thumbnails that turns gold on hover
     ]
 --}}
 @php
