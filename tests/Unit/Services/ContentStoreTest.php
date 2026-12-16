@@ -174,4 +174,135 @@ final class ContentStoreTest extends TestCase
         $this->assertContains('https://iog.wayne.localhost/news/iog-study-9001', $urls);
         $this->assertNotContains('https://iog.wayne.localhost/news/expired-story-9002', $urls);
     }
+
+    #[Test]
+    public function it_handles_empty_missing_invalid_and_deletion_edge_cases(): void
+    {
+        // Pages: prune empty, allActivePages, unparseable datetime
+        $this->assertSame(0, $this->store->prunePagesNotIn([]));
+        $this->store->upsertPage(1, 1696, '/', 'HomepageController', 'Home', true, true, ['page' => ['id' => 1]], 'not-a-valid-date-@@@');
+        $this->assertCount(1, $this->store->allActivePages());
+
+        // Menus missing
+        $this->assertSame([], $this->store->getMenus(9999));
+
+        // Promos: skip invalid item, empty groupIds, deletePromotion, sitemap promo inclusion/exclusion
+        $this->assertSame(2, $this->store->upsertPromotions([
+            ['title' => 'Missing ID'],
+            [
+                'promo_item_id' => 501,
+                'promo_group_id' => 3001,
+                'wcs_act_id' => 1696,
+                'is_active' => 1,
+                'start_date' => '0000-00-00 00:00:00',
+                'end_date' => date('Y-m-d H:i:s', strtotime('+5 days')),
+                'display_order' => 1,
+                'title' => 'Active Sitemap Promo',
+            ],
+            [
+                'promo_item_id' => 502,
+                'promo_group_id' => 3001,
+                'wcs_act_id' => 1696,
+                'is_active' => 1,
+                'start_date' => '0000-00-00 00:00:00',
+                'end_date' => '0000-00-00 00:00:00',
+                'display_end_date' => date('Y-m-d H:i:s', strtotime('-1 day')),
+                'display_order' => 2,
+                'title' => 'Display Expired Promo',
+            ],
+        ]));
+        $this->assertSame([], $this->store->getPromotionsByGroupIds([]));
+
+        $sitemapEntries = $this->store->getSitemapEntries('https://iog.wayne.localhost');
+        $sitemapUrls = array_column($sitemapEntries, 'loc');
+        $this->assertContains('https://iog.wayne.localhost/view/active-sitemap-promo-501', $sitemapUrls);
+        $this->assertNotContains('https://iog.wayne.localhost/view/display-expired-promo-502', $sitemapUrls);
+
+        $this->store->deletePromotion(501);
+        $this->assertNull($this->store->findActivePromotion(501));
+
+        // Profiles: missing groups, deleteProfile, missing profile
+        $this->assertSame(['results' => []], $this->store->getProfileGroups(9999));
+        $this->store->upsertProfile(1696, 'xy1234', 'Doe', [1 => 'Staff'], ['data' => ['AccessID' => 'xy1234'], 'groups' => [1 => 'Staff']]);
+        $this->store->deleteProfile(1696, 'xy1234');
+        $this->assertNull($this->store->findProfile(1696, 'xy1234'));
+
+        // Topics: skip invalid topic, empty appIds, missing slug
+        $this->store->upsertTopics(128, [['name' => 'No Slug']]);
+        $this->assertSame([], $this->store->getTopics([]));
+        $this->assertNull($this->store->findTopicBySlug('does-not-exist'));
+
+        // Articles: skip invalid, empty appIds, wrong appId, delete, faculty empty + limit
+        $this->store->upsertArticle(128, ['title' => 'Missing ID']);
+        $this->assertSame([], $this->store->getArticles([]));
+        $this->store->upsertArticle(128, [
+            'id' => 7001,
+            'application_id' => 128,
+            'permalink' => 'story-one',
+            'article_date' => '2026-11-02 10:00:00',
+            'faculty' => [['accessid' => 'ab1234']],
+            'topics' => [],
+        ]);
+        $this->store->upsertArticle(128, [
+            'id' => 7002,
+            'application_id' => 128,
+            'permalink' => 'story-two',
+            'article_date' => '2026-11-01 10:00:00',
+            'faculty' => [['accessid' => 'ab1234']],
+            'topics' => [],
+        ]);
+        $this->assertNull($this->store->findArticle(7001, [999]));
+        $this->assertSame([], $this->store->getFacultyArticles(''));
+        $this->assertCount(1, $this->store->getFacultyArticles('ab1234', 1));
+        $this->store->deleteArticle(7001);
+        $this->assertNull($this->store->findArticle(7001, [128]));
+
+        // Events missing
+        $this->assertSame([], $this->store->getEvents(9999, 'listing'));
+
+        // Sync state
+        $this->assertNull($this->store->getSyncState('unknown'));
+        $this->store->recordSyncState('pages', ['synced' => 10]);
+        $state = $this->store->getSyncState('pages');
+        $this->assertSame('pages', $state['area']);
+        $this->assertSame(['synced' => 10], $state['stats']);
+
+        // Display-end-date expired promo returns null from findActivePromotion
+        $this->assertNull($this->store->findActivePromotion(502));
+
+        // getProfiles with null groupIds + skipping corrupt JSON rows
+        \Illuminate\Support\Facades\DB::table('content_profiles')->insert([
+            'site_id' => 1696,
+            'accessid' => 'corrupt1',
+            'last_name' => 'Bad',
+            'groups' => '[]',
+            'payload' => '{not-json',
+            'synced_at' => now(),
+        ]);
+        $this->assertSame([], $this->store->getProfiles(1696, null));
+
+        // Articles: corrupt JSON row, unmatched appId filter, payload primary application_id match, unmatched faculty
+        \Illuminate\Support\Facades\DB::table('content_articles')->insert([
+            'article_id' => 8888,
+            'application_id' => 128,
+            'permalink' => 'corrupt',
+            'topics' => '[]',
+            'faculty_accessids' => '[]',
+            'payload' => '{not-json',
+            'synced_at' => now(),
+        ]);
+        $this->assertNull($this->store->findArticle(8888, [128]));
+        $this->assertCount(0, $this->store->getArticles([999], 10, 1)['data']);
+        $this->assertCount(0, $this->store->getFacultyArticles('zz9999', 10));
+
+        $this->store->upsertArticle(128, [
+            'id' => 7003,
+            'application_id' => 19,
+            'permalink' => 'primary-app-19',
+            'article_date' => '2026-11-03 10:00:00',
+            'topics' => [],
+            'faculty' => [],
+        ]);
+        $this->assertNotNull($this->store->findArticle(7003, [19]));
+    }
 }
