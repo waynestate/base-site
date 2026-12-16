@@ -35,8 +35,8 @@
 <div class="gallery js-gallery grid gap-8 {{ $gridClass }}">
     @foreach($data as $item)
         @if(!empty($item['relative_url']))
-            @php $titleId = isset($item['promo_item_id']) && !empty($item['title']) ? 'promo-'.$item['promo_item_id'] : null; @endphp
-            <a href="{{ $item['relative_url'] }}" class="gallery__item" data-caption="{{ $item['title'] }}" @if($titleId) aria-labelledby="{{ $titleId }}" @endif>
+            @php $titleId = 'promo-'.$item['promo_item_id']; @endphp
+            <a href="{{ $item['relative_url'] }}" class="gallery__item" data-caption="{{ $item['title'] }}" aria-labelledby="{{ $titleId }}">
                 @if($ratioClass != '')
                     <div class="overflow-hidden {{ $ratioClass }}">
                         @image($item['relative_url'], $item['filename_alt_text'], 'lazy block w-full h-full object-cover')
@@ -44,9 +44,7 @@
                 @else
                     @image($item['relative_url'], $item['filename_alt_text'], 'lazy block w-full')
                 @endif
-                @if(!empty($item['title']))
-                    <div @if($titleId) id="{{ $titleId }}" @endif class="gallery__title">{{ $item['title'] }}</div>
-                @endif
+                <div id="{{ $titleId }}" class="gallery__title">{{ $item['title'] }}</div>
             </a>
         @endif
     @endforeach
