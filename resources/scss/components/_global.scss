@@ -1,3 +1,6 @@
+@use '../utilities/colors';
+@use '../utilities/type';
+
 /* Restricts the embedded font from combining two characters like "fi" */
 html {
     font-feature-settings: "liga" 0;
@@ -111,13 +114,35 @@ a.text-white:-moz-focusring {
     outline-color: #000;
 }
 
-code {
-    @apply inline-block bg-gray-100 py-0.5 px-1 mx-1 rounded text-sm font-mono;
+pre,
+code,
+.code-block {
+    display: inline-block;
+    background: colors.$gray-50;
+    color: colors.$gray-800;
+	font-size: type.$text-xs;
+	font-family: monospace;
+    letter-spacing: 0.02rem;
+	white-space: pre;
+	word-spacing: normal;
+	word-break: normal;
+	overflow-wrap: normal;
+    margin: 0 0.05rem -0.4rem;
+	padding: 0 0.35rem;
+    border: 1px solid colors.$gray-200;
+    border-radius: 0.3rem;
+    overflow: auto;
 }
 
 pre,
-.code-block {
-    @apply inline-block bg-gray-100 overflow-x-auto text-sm p-2 my-2 rounded w-full max-w-full font-mono;
+pre.code-block {
+    display: block;
+    width: 100%;
+	padding: 0.5rem 1rem;
+	line-height: 1.5;
+    margin: 0;
+	tab-size: 4;
+	text-align: left;
 }
 
 /* Keep footer at the bottom of the browser */

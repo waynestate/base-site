@@ -46,4 +46,19 @@
     .selected ul {
         @apply font-normal;
     }
+
+    /* External link menu items */
+    li.external a {
+        display: inline-flex;
+        column-gap: 0.25em;
+        align-items: center;
+        width: 100%;
+
+        &::after {
+            @extend %external-icon;
+
+            position: relative;
+            margin-bottom: -0.15rem;
+        }
+    }
 }

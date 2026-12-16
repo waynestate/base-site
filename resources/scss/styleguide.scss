@@ -19,3 +19,16 @@
         }
     }
 }
+
+.accordion-styleguide table {
+    table-layout: fixed;
+}
+
+.sg-button-layout {
+    display: grid;
+    grid-template-columns: minmax(200px, 30%) 1fr;
+    column-gap: 1.5rem;
+    row-gap: 1rem;
+    align-items: start;
+}
+
