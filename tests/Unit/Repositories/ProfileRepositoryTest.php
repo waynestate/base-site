@@ -630,6 +630,70 @@ final class ProfileRepositoryTest extends TestCase
     }
 
     #[Test]
+    public function profiles_by_group_should_expand_parent_heading_groups_into_child_groups_in_display_order(): void
+    {
+        config(['base.profile.parent_group_id' => 0]);
+
+        $return_group_listing = [
+            'results' => [
+                10 => [
+                    'id' => 10,
+                    'parent_id' => 0,
+                    'display_order' => 1,
+                    'display_name' => 'Departments',
+                ],
+                11 => [
+                    'id' => 11,
+                    'parent_id' => 10,
+                    'display_order' => 2,
+                    'display_name' => 'Staff',
+                ],
+                12 => [
+                    'id' => 12,
+                    'parent_id' => 10,
+                    'display_order' => 1,
+                    'display_name' => 'Faculty',
+                ],
+                20 => [
+                    'id' => 20,
+                    'parent_id' => 0,
+                    'display_order' => 2,
+                    'display_name' => 'Emeritus',
+                ],
+            ],
+        ];
+
+        $return_user_listing = [
+            [
+                'data' => ['AccessID' => 'aa0001', 'First Name' => 'Alice', 'Last Name' => 'Faculty'],
+                'groups' => [12 => 'Faculty'],
+            ],
+            [
+                'data' => ['AccessID' => 'aa0002', 'First Name' => 'Bob', 'Last Name' => 'Staff'],
+                'groups' => [11 => 'Staff'],
+            ],
+            [
+                'data' => ['AccessID' => 'aa0003', 'First Name' => 'Carol', 'Last Name' => 'Emeritus'],
+                'groups' => [20 => 'Emeritus'],
+            ],
+        ];
+
+        $wsuApi = Mockery::mock(Connector::class);
+        $wsuApi->shouldReceive('sendRequest')->with('profile.groups.listing', Mockery::type('array'))->twice()->andReturn($return_group_listing);
+        $wsuApi->shouldReceive('sendRequest')->with('profile.users.listing', Mockery::on(function ($params) {
+            return $params['groups'] === '11|12|20' || $params['groups'] === '12|11|20';
+        }))->once()->andReturn($return_user_listing);
+        $wsuApi->shouldReceive('nextRequestProduction')->times(3);
+
+        $profiles = app(ProfileRepository::class, ['wsuApi' => $wsuApi])->getProfilesByGroup(1561);
+
+        $this->assertEquals(['Faculty', 'Staff', 'Emeritus'], array_keys($profiles['profiles']));
+        $this->assertArrayHasKey('aa0001', $profiles['profiles']['Faculty']);
+        $this->assertArrayHasKey('aa0002', $profiles['profiles']['Staff']);
+        $this->assertArrayHasKey('aa0003', $profiles['profiles']['Emeritus']);
+    }
+
+    #[Test]
     public function profile_group_ids_should_return_ordered_array(): void
     {
         // Mock the user listing

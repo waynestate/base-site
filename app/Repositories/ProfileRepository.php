@@ -29,6 +29,9 @@ class ProfileRepository implements ProfileRepositoryContract
     /** @var News */
     protected $newsApi;
 
+    /** @var array<int, array<int|string, array<string, mixed>>> */
+    protected array $groupsListingBySite = [];
+
     /**
      * Construct the repository.
      */
@@ -102,10 +105,38 @@ class ProfileRepository implements ProfileRepositoryContract
         ], $preserveKeys = true)
         ->toArray();
 
-        // Follow the ordering of groups from the CMS
-        $profiles['profiles'] = $this->sortGroupsByDisplayOrder($grouped, $dropdown_groups['dropdown_groups']);
+        // Follow the ordering of groups from the CMS, expanding parent headings into their child groups
+        $display_groups = $this->expandGroupDisplayOrder($site_id, $dropdown_groups['dropdown_groups']);
+        $profiles['profiles'] = $this->sortGroupsByDisplayOrder($grouped, $display_groups);
 
         return $profiles;
+    }
+
+    /**
+     * Expand any parent heading groups in the dropdown list into their child groups sorted by display_order.
+     */
+    protected function expandGroupDisplayOrder(int $site_id, array $dropdown_groups): array
+    {
+        $results = $this->groupsListingBySite[$site_id] ?? [];
+
+        if (empty($results)) {
+            return $dropdown_groups;
+        }
+
+        $children = collect($results)->groupBy('parent_id');
+        $expanded = [];
+
+        foreach ($dropdown_groups as $id => $display_name) {
+            if ($id !== '' && $children->has($id)) {
+                foreach ($children->get($id)->sortBy('display_order') as $child_key => $child) {
+                    $expanded[$child['id'] ?? $child_key] = $child['display_name'];
+                }
+            } else {
+                $expanded[$id] = $display_name;
+            }
+        }
+
+        return $expanded;
     }
 
     /**
@@ -244,11 +275,15 @@ class ProfileRepository implements ProfileRepositoryContract
             'site_id' => $site_id,
         ];
 
-        return $this->rememberWithFallback($params['method'].md5(serialize($params)), $this->cacheTtl('profile'), function () use ($params) {
+        $groups = $this->rememberWithFallback($params['method'].md5(serialize($params)), $this->cacheTtl('profile'), function () use ($params) {
             $this->wsuApi->nextRequestProduction();
 
             return $this->wsuApi->sendRequest($params['method'], $params);
         });
+
+        $this->groupsListingBySite[$site_id] = $groups['results'] ?? [];
+
+        return $groups;
     }
 
     /**
