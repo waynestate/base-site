@@ -1,0 +1,25 @@
+@use '../utilities/colors' as colors;
+
+.news-column__items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.news-column__item {
+    margin-block-end: 1rem;
+}
+
+.news-column__link {
+    color: colors.$green;
+    font-weight: normal;
+    text-decoration: underline;
+
+    &:hover {
+        text-decoration: none;
+    }
+}
+
+.news-column__more {
+    margin-block-start: 1.5rem;
+}

@@ -58,7 +58,7 @@ class ComponentNewsFeatureGridController extends Controller
                 ],
                 'component' => [
                     'filename' => 'accordion-styleguide',
-                    'containerClass' => 'mb-12',
+                    'containerClass' => 'news-feature-grid-example',
                 ],
             ],
         ];
@@ -71,8 +71,8 @@ class ComponentNewsFeatureGridController extends Controller
                 'component' => [
                     'heading' => 'News Feature Grid - List ' . ucfirst($position),
                     'filename' => 'news-feature-grid',
-                    'containerClass' => 'mb-12',
-                    'headingClass' => 'mb-6',
+                    'containerClass' => 'news-feature-grid-example',
+                    'headingClass' => 'news-feature-grid-example__heading',
                     'list_position' => $position,
                 ],
             ];

@@ -11,7 +11,7 @@
             <li class="group flex items-start md:block">
                 @php $titleId = 'news-' . $item['id']; @endphp
                 <a class="group-hover:no-underline flex items-start md:block" href="{{ $item['link'] }}" aria-labelledby="{{ $titleId }}">
-                    @image($item['featured']['url'] ?? 'https://wayne.edu/opengraph/wsu-social-share.png', $item['featured']['alt_text'] ?? 'Wayne State University', 'block lazy w-1/3 shrink-0 mr-2 mb-2 md:w-full md:mr-0 md:shrink')
+                    @image(!empty($item['featured']['url']) ? $item['featured']['url'] : config('base.meta_image'), !empty($item['featured']['url']) ? ($item['featured']['alt_text'] ?? config('base.meta_image_alt')) : config('base.meta_image_alt'), 'block lazy w-1/3 shrink-0 mr-2 mb-2 md:w-full md:mr-0 md:shrink')
                     <p id="{{ $titleId }}" class="group-hover:underline leading-snug font-bold">{{ $item['title'] }}</p>
                 </a>
             </li>
