@@ -115,11 +115,5 @@ function array_replace_recursive_distinct(array &$array1, array &$array2)
  */
 function component_view(string $name): ?string
 {
-    foreach (['components/'.$name, 'components/'.$name.'/index', 'components/'.$name.'/'.$name] as $view) {
-        if (view()->exists($view)) {
-            return $view;
-        }
-    }
-
-    return null;
+    return view()->exists('components/'.$name) ? 'components/'.$name : null;
 }
