@@ -1,5 +1,9 @@
 <?php
 
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Str;
+use Illuminate\View\Component;
+
 /**
  * Merge data together and ensure duplicate keys can't exist by throwing an error.
  *
@@ -116,4 +120,15 @@ function array_replace_recursive_distinct(array &$array1, array &$array2)
 function component_view(string $name): ?string
 {
     return view()->exists('components/'.$name) ? 'components/'.$name : null;
+}
+
+/**
+ * The class an <x-{component-name}> tag would render for a component: a registered alias, or App\View\Components\{ComponentName}.
+ * - *Null for an anonymous component or an unknown name. Production's authoritative Composer classmap answers this from memory.
+ */
+function component_class(string $name): ?string
+{
+    $class = Blade::getClassComponentAliases()[$name] ?? 'App\\View\\Components\\'.Str::studly($name);
+
+    return is_subclass_of($class, Component::class) ? $class : null;
 }

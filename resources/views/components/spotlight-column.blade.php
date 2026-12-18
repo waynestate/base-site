@@ -1,14 +1,9 @@
 {{--
     $data => array // ['title', 'excerpt', 'description', 'relative_url', 'filename_alt_text', 'link']
 --}}
-@props([
-    'data' => [],
-    'component' => [],
-])
 @foreach($data as $item)
-    @php $titleId = 'promo-' . $item['promo_item_id']; @endphp
     @if (!empty($item['link']))
-        <a href="{{ $item['link'] }}" class="group" aria-labelledby="{{ $titleId }}">
+        <a href="{{ $item['link'] }}" class="group" aria-labelledby="{{ $titleId($item) }}">
     @else
         <div>
     @endif
@@ -36,7 +31,7 @@
                         </div>
                     @endif
                     <cite class="not-italic">
-                        <span id="{{ $titleId }}" class="block font-bold mb-0 text-lg {{ !empty($item['link']) ? 'group-hover:underline' : '' }}">{{ $item['title'] }}</span>
+                        <span id="{{ $titleId($item) }}" class="block font-bold mb-0 text-lg {{ !empty($item['link']) ? 'group-hover:underline' : '' }}">{{ $item['title'] }}</span>
                         @if(!empty($item['description']) && !empty($item['excerpt']) && !empty($component['showDescription']) && $component['showDescription'] === true)
                             <span class="block text-black">{!! strip_tags($item['excerpt'], ['em', 'strong', 'br', '&ldquo;', '&rdquo;']) !!}</span>
                         @endif

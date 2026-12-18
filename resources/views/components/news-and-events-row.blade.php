@@ -1,8 +1,3 @@
-@props([
-    'data' => [],
-    'component' => [],
-    'base' => [],
-])
 <div class="grid-two-col-layout">
     @if(!empty($data['news']))
         <div>

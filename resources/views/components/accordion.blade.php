@@ -1,9 +1,6 @@
 {{--
     $items => array // ['title', 'description']
 --}}
-@props([
-    'data' => [],
-])
 <ul class="accordion">
     @foreach($data as $item)
         <li>

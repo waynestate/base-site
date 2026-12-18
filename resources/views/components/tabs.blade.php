@@ -1,9 +1,6 @@
 {{--
     $item => array // ['title', 'link', 'excerpt', 'relative_url', 'filename_alt_text']
 --}}
-@props([
-    'data' => [],
-])
 <div class="tabs">
     <x-accordion :data="$data" />
 

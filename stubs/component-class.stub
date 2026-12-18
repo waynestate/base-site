@@ -1,0 +1,7 @@
+<?php
+
+namespace App\View\Components;
+
+class DummyComponent extends BaseComponent
+{
+}
