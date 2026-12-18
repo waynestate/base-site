@@ -107,7 +107,7 @@ class BaseComponents extends Command
      */
     private function reads(string $name): array
     {
-        $source = preg_replace(['#/\*.*?\*/#s', '#^\s*//[^\n]*#m'], '', file_get_contents(app_path('View/Components/' . Str::studly($name) . '.php')))
+        $source = $this->classSource(Str::studly($name))
             . $this->view('components/' . $name)
             . (isset(self::EXTRA_SOURCES[$name]) ? file_get_contents(app_path(self::EXTRA_SOURCES[$name])) : '');
 
@@ -122,11 +122,36 @@ class BaseComponents extends Command
     }
 
     /**
-     * Settings ModularPageRepository reads while it fetches a component's data (limit, topics, ...)
+     * A component class's code without its comments, followed by the code of every other component class it calls (ButtonRow::buttonClasses()), once each.
+     */
+    private function classSource(string $class, array &$seen = []): string
+    {
+        $path = app_path("View/Components/{$class}.php");
+
+        if (isset($seen[$class]) || ! is_file($path)) {
+            return '';
+        }
+
+        $seen[$class] = true;
+        $source = preg_replace(['#/\*.*?\*/#s', '#^\s*//[^\n]*#m'], '', file_get_contents($path));
+
+        preg_match_all('/\b([A-Z]\w+)::/', $source, $calls);
+
+        foreach ($calls[1] as $call) {
+            $source .= $this->classSource($call, $seen);
+        }
+
+        return $source;
+    }
+
+    /**
+     * Settings ModularPageRepository and its resolvers in app/ModularComponents read while they fetch a component's data (limit, topics, ...)
      */
     private function repositorySettings(): array
     {
-        preg_match_all('/(?:\$component|\[\$name\])\[[\'"](\w+)[\'"]\]/', file_get_contents(app_path('Repositories/ModularPageRepository.php')), $settings);
+        $source = implode('', array_map('file_get_contents', [app_path('Repositories/ModularPageRepository.php'), ...glob(app_path('ModularComponents/*.php'))]));
+
+        preg_match_all('/(?:\$component|\[\$name\])\[[\'"](\w+)[\'"]\]/', $source, $settings);
 
         return array_values(array_unique($settings[1]));
     }
