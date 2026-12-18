@@ -44,13 +44,12 @@ $shared_subdirs = [
 $exclude_patterns = [
     'node_modules',
     'storage',
-    '.yarn',
     'tests',
     '.env',
     '.env.example',
     '*.map',
     'composer.lock',
-    'yarn.lock',
+    'package-lock.json',
     'resources/js',
     'resources/scss',
     'resources/images',
@@ -62,7 +61,6 @@ $exclude_patterns = [
     'eslint.config.js',
     '.stylelintrc',
     '.editorconfig',
-    '.babelrc',
     'sami.php',
     'fontello-config.json',
     '.github',
@@ -71,7 +69,9 @@ $exclude_patterns = [
     'makefile',
     'server.php',
     'tailwind.config.js',
-    'webpack.mix.js',
+    'vite.config.mjs',
+    'postcss.config.js',
+    'scripts',
     'README.md',
     'CONTRIBUTING.md',
     'CODEOWNERS',
@@ -254,9 +254,9 @@ fi
         echo "Generate the artisan key...";
         make generatekey
 
-        echo "Yarn install...";
-        make yarn;
-        echo "Yarn installed.";
+        echo "npm install...";
+        make npm;
+        echo "npm installed.";
 
         echo "Compile assets...";
         make buildproduction;
