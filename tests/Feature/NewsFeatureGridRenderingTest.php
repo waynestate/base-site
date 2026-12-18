@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use DOMDocument;
 use DOMXPath;
+use Illuminate\Support\Facades\Blade;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -22,7 +23,7 @@ final class NewsFeatureGridRenderingTest extends TestCase
         $articles[2]['featured'] = ['url' => '', 'alt_text' => 'Stale image text'];
 
         foreach (['news-feature-grid', 'news-row'] as $template) {
-            $html = view('components.'.$template, ['data' => $articles, 'component' => [], 'base' => []])->render();
+            $html = $this->renderComponent($template, $articles);
             $images = $this->xpath($html)->query('//img');
             $this->assertSame('/story-1.jpg', $images->item(0)->getAttribute('data-src'));
             $this->assertSame('Story 1 image', $images->item(0)->getAttribute('alt'));
@@ -33,7 +34,7 @@ final class NewsFeatureGridRenderingTest extends TestCase
 
             // The lead story has its own fallback, independently of the smaller stories.
             $articles[0]['featured'] = null;
-            $fallbackHtml = view('components.'.$template, ['data' => $articles, 'component' => [], 'base' => []])->render();
+            $fallbackHtml = $this->renderComponent($template, $articles);
             $lead = $this->xpath($fallbackHtml)->query('//img')->item(0);
             $this->assertSame('/site-default.jpg', $lead->getAttribute('data-src'));
             $this->assertSame('Site default image', $lead->getAttribute('alt'));
@@ -104,6 +105,17 @@ final class NewsFeatureGridRenderingTest extends TestCase
         $button = $this->xpath($html)->query('//a[@class="button"]')->item(0);
         $this->assertSame('/stories', $button->getAttribute('href'));
         $this->assertSame('All stories', $button->textContent);
+    }
+
+    /**
+     * Renders a component the way component-loop does: through its class when it has one.
+     */
+    private function renderComponent(string $name, array $data): string
+    {
+        $values = ['data' => $data, 'component' => [], 'base' => []];
+        $class = component_class($name);
+
+        return $class ? Blade::renderComponent(app($class, $values)) : view('components.'.$name, $values)->render();
     }
 
     private function renderGrid(array $options = [], int $count = 8): string

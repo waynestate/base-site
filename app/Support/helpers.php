@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Blade;
-use Illuminate\View\Compilers\ComponentTagCompiler;
+use Illuminate\Support\Str;
 use Illuminate\View\Component;
 
 /**
@@ -123,22 +123,12 @@ function component_view(string $name): ?string
 }
 
 /**
- * The class an <x-{component-name}> tag would render for a component, found by Laravel's own lookup.
- * - *Null for an anonymous component or an unknown name.
+ * The class an <x-{component-name}> tag would render for a component: a registered alias, or App\View\Components\{ComponentName}.
+ * - *Null for an anonymous component or an unknown name. Production's authoritative Composer classmap answers this from memory.
  */
 function component_class(string $name): ?string
 {
-    $compiler = new ComponentTagCompiler(
-        Blade::getClassComponentAliases(),
-        Blade::getClassComponentNamespaces(),
-        Blade::getFacadeRoot(),
-    );
-
-    try {
-        $class = $compiler->componentClass($name);
-    } catch (InvalidArgumentException) {
-        return null;
-    }
+    $class = Blade::getClassComponentAliases()[$name] ?? 'App\\View\\Components\\'.Str::studly($name);
 
     return is_subclass_of($class, Component::class) ? $class : null;
 }
