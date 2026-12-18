@@ -493,6 +493,36 @@
                 "relative_url": "/styleguide/component/newsandevents",
                 "submenu": []
             },
+            "127100": {
+                "menu_item_id": 127100,
+                "is_active": 1,
+                "page_id": 127100,
+                "target": "",
+                "display_name": "Profile listing",
+                "class_name": "",
+                "relative_url": "/styleguide/component/profilelisting",
+                "submenu": []
+            },
+            "128100": {
+                "menu_item_id": 128100,
+                "is_active": 1,
+                "page_id": 128100,
+                "target": "",
+                "display_name": "Directory",
+                "class_name": "",
+                "relative_url": "/styleguide/component/directory",
+                "submenu": []
+            },
+            "129100": {
+                "menu_item_id": 129100,
+                "is_active": 1,
+                "page_id": 129100,
+                "target": "",
+                "display_name": "Contact tables",
+                "class_name": "",
+                "relative_url": "/styleguide/component/contacttables",
+                "submenu": []
+            },
             "116100": {
                 "menu_item_id": 116100,
                 "is_active": 1,

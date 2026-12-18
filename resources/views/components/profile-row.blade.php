@@ -18,8 +18,11 @@ $headingLevel => string // 'h2' or 'h3', default 'h2'
             </a>
         </{{ $headingTag }}>
 
-        @if(!empty(config('base.profile.listing_fields')))
-            @foreach (config('base.profile.listing_fields') as $name)
+        @php
+            $listingFields = $listingFields ?? config('base.profile.listing_fields');
+        @endphp
+        @if(!empty($listingFields))
+            @foreach ($listingFields as $name)
                 @if(!empty($profile['data'][$name]))
                     @include('components.profile-field', ['field' => $name, 'data' => $profile['data'][$name], 'tag' => 'div', 'class' => 'text-black text-sm'])
                 @endif

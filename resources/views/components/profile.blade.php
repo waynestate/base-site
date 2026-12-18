@@ -7,8 +7,11 @@ $profile => array // ['First Name, Last Name, Title, link']
     </div>
     <div class="underline group-hover:no-underline group-focus:no-underline font-bold">{{ $profile['full_name'] }}</div>
 </a>
-@if(!empty(config('base.profile.listing_fields')))
-    @foreach (config('base.profile.listing_fields') as $name)
+@php
+    $listingFields = $listingFields ?? config('base.profile.listing_fields');
+@endphp
+@if(!empty($listingFields))
+    @foreach ($listingFields as $name)
         @if(!empty($profile['data'][$name]))
             @include('components.profile-field', ['field' => $name, 'data' => $profile['data'][$name], 'tag' => 'div', 'class' => 'text-black text-sm'])
         @endif

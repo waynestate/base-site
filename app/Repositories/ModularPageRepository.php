@@ -2,9 +2,15 @@
 
 namespace App\Repositories;
 
+use App\ModularComponents\ComponentStyles;
+use App\ModularComponents\EventsComponent;
+use App\ModularComponents\ModularComponent;
+use App\ModularComponents\NewsAndEventsComponent;
+use App\ModularComponents\NewsComponent;
+use App\ModularComponents\ProfileComponent;
+use App\ModularComponents\StaticComponent;
+use App\Support\Url;
 use Contracts\Repositories\ModularPageRepositoryContract;
-use Contracts\Repositories\EventRepositoryContract;
-use Contracts\Repositories\ArticleRepositoryContract;
 use Illuminate\Cache\Repository;
 use Illuminate\Support\Str;
 use Waynestate\Api\Connector;
@@ -17,6 +23,32 @@ class ModularPageRepository implements ModularPageRepositoryContract
     use StaleCache;
     use FiltersExpiredItems;
 
+    /**
+     * Map of non-promo modular component filenames to their resolver classes.
+     * Any component not listed here is resolved from CMS promotions.
+     *
+     * @var array<string, class-string<ModularComponent>>
+     */
+    protected array $componentHandlers = [
+        'events-column' => EventsComponent::class,
+        'events-featured-column' => EventsComponent::class,
+        'events-row' => EventsComponent::class,
+        'events-featured-row' => EventsComponent::class,
+        'news-column' => NewsComponent::class,
+        'news-featured-column' => NewsComponent::class,
+        'news-row' => NewsComponent::class,
+        'news-and-events' => NewsAndEventsComponent::class,
+        'news-and-events-row' => NewsAndEventsComponent::class,
+        'profile-listing' => ProfileComponent::class,
+        'directory' => ProfileComponent::class,
+        'contact-tables' => ProfileComponent::class,
+        'page-content' => StaticComponent::class,
+        'page-content-row' => StaticComponent::class,
+        'page-content-column' => StaticComponent::class,
+        'heading' => StaticComponent::class,
+        'page-config' => StaticComponent::class,
+    ];
+
     /** @var Connector */
     protected $wsuApi;
 
@@ -26,34 +58,22 @@ class ModularPageRepository implements ModularPageRepositoryContract
     /** @var Repository */
     protected $cache;
 
-    /** @var ArticleRepositoryContract */
-    protected $article;
-
-    /** @var EventRepositoryContract */
-    protected $event;
+    /** @var ComponentStyles */
+    protected $styles;
 
     /**
      * Construct the repository.
-     *
-     * @param Connector $wsuApi
-     * @param ParsePromos $parsePromos
-     * @param Repository $cache
-     * @param ArticleRepositoryContract $article
-     * @param EventRepositoryContract $event
-     *
      */
     public function __construct(
         Connector $wsuApi,
         ParsePromos $parsePromos,
         Repository $cache,
-        ArticleRepositoryContract $article,
-        EventRepositoryContract $event
+        ComponentStyles $styles
     ) {
         $this->wsuApi = $wsuApi;
         $this->parsePromos = $parsePromos;
         $this->cache = $cache;
-        $this->article = $article;
-        $this->event = $event;
+        $this->styles = $styles;
     }
 
     /**
@@ -156,9 +176,8 @@ class ModularPageRepository implements ModularPageRepositoryContract
                     $components[$name]['filename'] = preg_replace('/-\d+$/', '', $name);
                 }
 
-                // Build the parsePromos group_reference and group config
-                // Exclude news and events app IDs
-                if (!Str::contains($name, ['events', 'news']) && !empty($components[$name]['id'])) {
+                // Build the parsePromos group_reference and group config for promo-backed components
+                if ($this->handlerFor($components[$name]['filename'] ?? '') === null && !empty($components[$name]['id'])) {
                     $group_reference[$components[$name]['id']] = $name;
                     if (!empty($components[$name]['config'])) {
                         $group_config[$name] = $components[$name]['config'];
@@ -242,96 +261,7 @@ class ModularPageRepository implements ModularPageRepositoryContract
      */
     public function fullyQualifiedUrl(string $url, string $base_url = ''): string
     {
-        if (Str::startsWith($url, '#')) {
-            return $url;
-        }
-
-        $app_host = $this->normalizeHost((string) config('app.url'));
-
-        if ($app_host !== null && $this->normalizeHost($base_url) === $app_host) {
-            return $this->normalizeHost($url) === $app_host ? $this->relativePath($url) : $url;
-        }
-
-        if ($this->isAbsoluteUrl($url)) {
-            return $url;
-        }
-
-        if ($this->isUrlWithoutScheme($url)) {
-            return $this->urlWithScheme($url);
-        }
-
-        if (empty($base_url)) {
-            return $url;
-        }
-
-        return rtrim($this->urlWithScheme($base_url), '/').'/'.ltrim($url, '/');
-    }
-
-    /**
-     * Determine if the URL is already absolute (has a scheme or is protocol-relative).
-     */
-    protected function isAbsoluteUrl(string $url): bool
-    {
-        return Str::startsWith($url, '//') || parse_url($url, PHP_URL_SCHEME) !== null;
-    }
-
-    /**
-     * Determine if the URL is a bare domain without a scheme, e.g. "wayne.edu/apply".
-     */
-    protected function isUrlWithoutScheme(string $url): bool
-    {
-        return preg_match('/^[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?:[\/?#]|$)/', $url) === 1;
-    }
-
-    /**
-     * Add an https scheme to the URL if it doesn't already have one.
-     */
-    protected function urlWithScheme(string $url): string
-    {
-        if (parse_url($url, PHP_URL_SCHEME) !== null) {
-            return $url;
-        }
-
-        return Str::startsWith($url, '//') ? 'https:'.$url : 'https://'.$url;
-    }
-
-    /**
-     * Extract and normalize the host from a URL, or null when the URL has no host
-     * (e.g. a relative path or anchor).
-     */
-    protected function normalizeHost(string $url): ?string
-    {
-        if ($url === '' || Str::startsWith($url, '#')) {
-            return null;
-        }
-
-        if ($this->isAbsoluteUrl($url) || $this->isUrlWithoutScheme($url)) {
-            $host = parse_url($this->urlWithScheme($url), PHP_URL_HOST);
-        } else {
-            $host = null;
-        }
-
-        if (empty($host)) {
-            return null;
-        }
-
-        $host = strtolower($host);
-
-        return Str::startsWith($host, 'www.') ? substr($host, 4) : $host;
-    }
-
-    /**
-     * Strip the scheme and host from a URL, keeping the path, query, and fragment.
-     */
-    protected function relativePath(string $url): string
-    {
-        $parseable = $this->urlWithScheme($url);
-
-        $path = parse_url($parseable, PHP_URL_PATH) ?: '/';
-        $query = parse_url($parseable, PHP_URL_QUERY);
-        $fragment = parse_url($parseable, PHP_URL_FRAGMENT);
-
-        return $path.($query ? '?'.$query : '').($fragment ? '#'.$fragment : '');
+        return Url::qualify($url, $base_url);
     }
 
     /**
@@ -342,109 +272,10 @@ class ModularPageRepository implements ModularPageRepositoryContract
         $modularComponents = [];
 
         foreach ($components['components'] as $name => $component) {
-            if (Str::contains($name, 'events') || Str::contains($name, 'news')) {
-                if (Str::contains($name, 'events')) {
-                    $components['components'][$name]['id'] = $component['events_id'] ?? $component['id'] ?? $base['site']['id'];
+            $handlerClass = $this->handlerFor($component['filename'] ?? '');
 
-                    // Restrict events row to 3 items
-                    if (Str::contains($name, 'events-row') && !Str::contains($name, 'featured-events-row')) {
-                        $limit = $components['components'][$name]['limit'] ?? 3;
-                    } else {
-                        $limit = $components['components'][$name]['limit'] ?? 4;
-                    }
-
-                    // Use full listing if the name contains featured, or events-row
-                    // TODO Find better naming convention
-                    if (!Str::contains($name, 'featured') && (Str::contains($name, 'column') || Str::contains($name, 'news-and-events'))) {
-                        $events = $this->event->getEvents(
-                            $components['components'][$name]['id'] ?? $base['site']['id'],
-                            $limit,
-                            audience_id: $components['components'][$name]['audience_id'] ?? null,
-                            is_featured: $components['components'][$name]['is_featured'] ?? null,
-                            featured_images_only: $components['components'][$name]['featured_images_only'] ?? null,
-                        );
-                    } else {
-                        $events = $this->event->getEventsFullListing(
-                            $components['components'][$name]['id'] ?? $base['site']['id'],
-                            $limit,
-                            audience_id: $components['components'][$name]['audience_id'] ?? null,
-                            is_featured: $components['components'][$name]['is_featured'] ?? null,
-                            featured_images_only: $components['components'][$name]['featured_images_only'] ?? null,
-                        );
-                    }
-
-                    // Special data structure for news-and-events component
-                    if (Str::contains($name, 'news-and-events')) {
-                        $modularComponents[$name]['data']['events'] = $events['events'] ?? [];
-                    } else {
-                        $modularComponents[$name]['data'] = $events['events'] ?? [];
-                    }
-
-                    // Provide a default Events heading
-                    if (!array_key_exists('heading', $component)) {
-                        $components['components'][$name]['heading'] = 'Events';
-                    }
-
-                    // Assign the component data
-                    $modularComponents[$name]['component'] = $components['components'][$name];
-
-                    // Set featured events default columns
-                    if (Str::contains($name, 'events-featured-row')) {
-                        if (empty($components['components'][$name]['columns'])) {
-                            $modularComponents[$name]['component']['columns'] = 4;
-                        }
-                    }
-
-                    // Set the calendar link
-                    if (empty($modularComponents[$name]['component']['cal_name']) && !empty($base['site']['events']['path'])) {
-                        $modularComponents[$name]['component']['cal_name'] = $base['site']['events']['path'];
-                    }
-                }
-                if (Str::contains($name, 'news')) {
-                    $components['components'][$name]['id'] = $component['news_id'] ?? $component['id'] ?? $base['site']['news']['application_id'];
-                    $limit = $component['limit'] ?? 4;
-
-                    // Set the news route
-                    $components['components'][$name]['news_route'] = $component['news_route'] ?? config('base.news_listing_route');
-
-                    // Use featured news
-                    if (!empty($component['featured']) && $component['featured'] === true) {
-                        $articles = $this->article->listing($components['components'][$name]['id'], 50, 1, $component['topics'] ?? []);
-                        $articles['articles']['data'] = collect($articles['articles']['data'])->filter(function ($article) {
-                            return !empty($article['featured']['featured']) && $article['featured']['featured'] === 1;
-                        })->take($limit)->toArray();
-                    } else {
-                        $articles = $this->article->listing($components['components'][$name]['id'], $limit, 1, $component['topics'] ?? []);
-                    }
-
-                    // Special data structure for news-and-events component
-                    if (Str::contains($name, 'news-and-events')) {
-                        $modularComponents[$name]['data']['news'] = $articles['articles']['data'] ?? [];
-                    } else {
-                        $modularComponents[$name]['data'] = $articles['articles']['data'] ?? [];
-                    }
-
-                    // Provide a default News heading
-                    if (!array_key_exists('heading', $component)) {
-                        $components['components'][$name]['heading'] = 'News';
-                    }
-
-                    // Assign the component data
-                    $modularComponents[$name]['component'] = $components['components'][$name];
-                    $modularComponents[$name]['meta'] = $articles['articles']['meta'] ?? [];
-
-                    if (Str::startsWith($name, 'news-and-events')) {
-                        // Clear any set heading
-                        // Headings are set in the component blade
-                        $modularComponents[$name]['component']['heading'] = '';
-                    }
-                }
-            } elseif (Str::startsWith($name, 'page-content') || Str::startsWith($name, 'heading') || Str::contains($name, 'page-config')) {
-                // If there's JSON but no news, events or promo data, assign the component array as data
-                // Page-content and heading components
-                $modularComponents[$name]['data'][] = $components['components'][$name] ?? [];
-                $modularComponents[$name]['component'] = $components['components'][$name] ?? [];
-                unset($modularComponents[$name]['component']['heading']);
+            if ($handlerClass !== null) {
+                $modularComponents[$name] = app($handlerClass)->resolve($name, $component, $base);
             } else {
                 $modularComponents[$name]['data'] = $promos[$name]['data'] ?? [];
                 $modularComponents[$name]['component'] = $component;
@@ -467,6 +298,16 @@ class ModularPageRepository implements ModularPageRepositoryContract
         }
 
         return $modularComponents;
+    }
+
+    /**
+     * Look up the custom component class for a given component filename, or null for promo-backed components.
+     *
+     * @return class-string<ModularComponent>|null
+     */
+    protected function handlerFor(string $filename): ?string
+    {
+        return $this->componentHandlers[$filename] ?? null;
     }
 
     public function adjustPromoData($data, $component): array
@@ -520,116 +361,12 @@ class ModularPageRepository implements ModularPageRepositoryContract
 
     public function componentClasses($components): array
     {
-        foreach ($components as $componentName => $component) {
-            // Establishing final arrays so they will always exist
-            $components[$componentName]['component']['containerClass'] = [];
-            $components[$componentName]['component']['backgroundClass'] = [];
-            $components[$componentName]['component']['componentClass'] = [];
-
-            if (!empty($component['component']['containerClass'])) {
-                array_push($components[$componentName]['component']['containerClass'], $component['component']['containerClass']);
-            }
-
-            if (!empty($component['component']['backgroundClass'])) {
-                array_push($components[$componentName]['component']['backgroundClass'], $component['component']['backgroundClass']);
-            }
-
-            if (!empty($component['component']['componentClass'])) {
-                array_push($components[$componentName]['component']['componentClass'], $component['component']['componentClass']);
-            }
-
-            // containerClass => filename
-            if (!empty($component['component']['filename'])) {
-                array_push($components[$componentName]['component']['containerClass'], $component['component']['filename']);
-            }
-
-            // containerClass => columnSpan
-            if (!empty($component['component']['filename']) && $component['component']['filename'] != 'hero') {
-                if (!empty($component['component']['columnSpan'])) {
-                    // Inject the column span class
-                    array_push($components[$componentName]['component']['containerClass'], 'px-4', 'mt:colspan-'.$component['component']['columnSpan']);
-                } elseif (!empty($component['component']['filename']) && strpos($component['component']['filename'], 'column') !== false) {
-                    // Inject the column span class
-                    array_push($components[$componentName]['component']['containerClass'], 'px-4', 'mt:colspan-6');
-                } else {
-                    // Default width
-                    array_push($components[$componentName]['component']['containerClass'], 'px-container');
-                }
-            }
-
-            // Collect all legacy class names
-            $classes = trim(($component['component']['sectionClass'] ?? '').' '.($component['component']['componentClass'] ?? '').' '.($component['component']['classes'] ?? ''));
-
-            // Group the classes based on the container they will be applied to
-            // Set backgroundClass, containerClass, componentClass
-            if ($classes !== '') {
-                $classes = explode(' ', $classes);
-
-                foreach ($classes as $class) {
-                    if (strpos($class, 'bg-') !== false) {
-                        // backgroundClass
-                        $components[$componentName]['component']['backgroundClass'][] = $class;
-                    } elseif (
-                        strpos($class, 'my-') !== false |
-                        strpos($class, 'mt-') !== false |
-                        strpos($class, 'mb-') !== false |
-                        strpos($class, 'end') !== false |
-                        strpos($class, 'left') !== false |
-                        strpos($class, 'right') !== false |
-                        strpos($class, 'order-') !== false
-                    ) {
-                        // containerClass
-                        array_push($components[$componentName]['component']['containerClass'], $class);
-                    } else {
-                        // componentClass
-                        $components[$componentName]['component']['componentClass'][] = $class;
-                    }
-                }
-            }
-
-            // Default background image positioning classes, won't overwrite existing backgroundClass values
-            if (!empty($component['component']['backgroundImageUrl']) && empty($component['component']['backgroundClass'])) {
-                $components[$componentName]['component']['backgroundClass'] = ['bg-cover', 'bg-top'];
-            }
-
-            // Section gutters, bottom padding
-            // - No gutter if component uses margin-bottom class
-            // - No gutter on heading component
-            if (!empty($components[$componentName]['component']['containerClass']) && empty(preg_grep('/mb-/', $components[$componentName]['component']['containerClass']))
-                && !Str::contains($componentName, 'heading') && !Str::contains($componentName, 'hero')
-            ) {
-                array_push($components[$componentName]['component']['containerClass'], 'mb-gutter');
-            }
-
-            // Implode party, assign all classes to their respective container
-            $components[$componentName]['component']['containerClass'] = is_array($components[$componentName]['component']['containerClass']) ? trim(implode(' ', $components[$componentName]['component']['containerClass'])) : '';
-            $components[$componentName]['component']['backgroundClass'] = is_array($components[$componentName]['component']['backgroundClass']) ? trim(implode(' ', $components[$componentName]['component']['backgroundClass'])) : '';
-            $components[$componentName]['component']['componentClass'] = is_array($components[$componentName]['component']['componentClass']) ? trim(implode(' ', $components[$componentName]['component']['componentClass'])) : '';
-        }
-
-        return $components;
+        return $this->styles->applyClasses($components);
     }
 
     public function componentStyles($components): array
     {
-        $expected_styles = [
-            'backgroundImageUrl',
-        ];
-
-        foreach ($components as $componentName => $component) {
-            if (!empty($component['component']['backgroundImageUrl'])) {
-                $components[$componentName]['component']['backgroundImageUrl'] = "style=\"background-image:url('".$component['component']['backgroundImageUrl']."');\"";
-            }
-
-            // Forcing a space delimeter
-            foreach ($component['component'] as $option => $style) {
-                if (in_array($option, $expected_styles)) {
-                    $styles[$componentName][] = $style;
-                }
-            }
-        }
-
-        return $components;
+        return $this->styles->applyStyles($components);
     }
 
     /**
