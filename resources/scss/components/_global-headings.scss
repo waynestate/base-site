@@ -1,33 +1,47 @@
+@use '../utilities/colors';
+
 h1,
+.h1,
 h2,
-h3,
-h4,
+.h2, 
+h3, 
+.h3, 
+h4, 
+.h4,
 h5,
-h6 {
-    @apply font-bold mt-6 mb-4;
+.h5 {
+    font-weight: 900;
+    margin-top: 1.5rem;
+    margin-bottom: 1rem;
 }
 
-h1 {
+h1,
+.h1{
     @apply text-4xl;
 }
 
-h2 {
+h2,
+.h2 {
     @apply text-3xl;
 }
 
-h3 {
+h3,
+.h3 {
     @apply text-2xl;
 }
 
-h4 {
+h4,
+.h4 {
     @apply text-xl;
 }
 
-h5 {
+h5,
+.h5{
     @apply text-lg;
 }
 
-h6 {
+h6,
+.h6 {
     @apply text-base;
 }
 

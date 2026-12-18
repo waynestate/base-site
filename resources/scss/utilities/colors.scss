@@ -1,3 +1,8 @@
+@use 'sass:color';
+
+/* todo: move */
+$transition-all: all 500ms ease-in-out;
+
 /* Resolved from tailwind.config.js `theme.extend.colors` */
 
 /* Gray */
@@ -44,3 +49,54 @@ $white: #fff;
 
 /* Black */
 $black: #09090b;
+
+/* Promo light */
+$lt-title-color: $green;
+$lt-hover-title-color: $green;
+$lt-text-decoration-color: $gold-600;
+$lt-text-decoration-color: color.adjust($lt-text-decoration-color, $alpha: 0);
+$lt-description-text-color: $green-800;
+$lt-image-background-color: transparent;
+$lt-hover-gradient: $green-900;
+$lt-drop-shadow: unset;
+$lt-hover-drop-shadow: unset;
+$lt-focus-outline-color: $gold;
+
+/* Promo dark */
+$dk-title-color: $white;
+$dk-hover-title-color: $gold;
+$dk-text-decoration-color: $gold-600;
+$dk-text-decoration-color: color.adjust($dk-text-decoration-color, $alpha: 0);
+$dk-description-text-color: $white;
+$dk-image-background-color: $green-700;
+$dk-hover-gradient: $green-900;
+$dk-drop-shadow: drop-shadow(0px 1px 0 color.adjust($green-900, $alpha: -0.6));
+$dk-hover-drop-shadow: drop-shadow(0px -1px 0 color.adjust($green-900, $alpha: -0.6));
+$dk-focus-outline-color: $gold;
+
+$promo-theme-light: (
+    "title-color": $green,
+    "title-color-hover": $green,
+    "text-decoration-color": $gold-600,
+    "description-text-color": $green-800,
+    "image-background-color": transparent,
+    "hover-gradient": $green-900,
+    "drop-shadow": unset,
+    "drop-shadow-hover": unset,
+    "focus-outline-color": $gold,
+);
+
+$promo-theme-dark: (
+    "title-color": $white,
+
+    "title-color-hover": $gold,
+    "text-decoration-color": $gold-600,
+    "description-text-color": $gold-600,
+
+    "image-background-color": $green-700,
+    "hover-gradient": $green-900,
+    "drop-shadow": drop-shadow(0px 1px 0 color.adjust($green-900, $alpha: -0.6)),
+    "drop-shadow-hover": drop-shadow(0px -1px 0 color.adjust($green-900, $alpha: -0.6)),
+
+    "focus-outline-color": $gold,
+);

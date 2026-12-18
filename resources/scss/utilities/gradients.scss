@@ -1,0 +1,18 @@
+@use '../utilities/colors';
+
+%bg-gradient-green {
+    &-600 {
+        background-image: radial-gradient(300% 100% at 50% 100%, rgba(colors.$green-600, 0.93) 0%, transparent 100%);
+    }
+
+    &-900 {
+        background-image: radial-gradient(300% 100% at 50% 100%, rgba(#05211e, 0.93) 0%, transparent 100%);
+    }
+
+    &-600,
+    &-900 {
+        @media print {
+            background-image: none;
+        }
+    }
+}

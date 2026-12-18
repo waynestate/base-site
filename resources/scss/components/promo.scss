@@ -1,0 +1,236 @@
+@use '../utilities/play-video-button';
+@use '../utilities/colors';
+@use '../utilities/type';
+@use '../utilities/gradients';
+@use "sass:map";
+
+/* ------------------------------
+ * Promo item theme
+
+ Usage
+ * @include promo-item(colors.$promo-theme-light);
+ * @include promo-item(colors.$promo-theme-dark);
+ * ------------------------------ */
+@mixin promo($promo-theme) {
+    $c: &;
+
+    color: map.get($promo-theme, "description-text-color;");
+    position: relative;
+    border: 5px solid lightblue;
+
+    &__image-wrapper {
+        position: relative;
+        align-self: start;
+        background-color: map.get($promo-theme, "image-background-color;");
+    }
+
+    &__content {
+        align-self: start;
+        display: grid;
+        row-gap: 0.3rem;
+        margin-top: 0.3rem;
+    }
+
+    &__title {
+        margin-block: 0;
+        font-weight: 700;
+        font-size: type.$text-xl;
+    }
+
+    &__title {
+        color: map.get($promo-theme, "title-color;");
+    }
+
+    &__link {
+        color: map.get($promo-theme, "title-color;");
+    }
+
+    &:hover #{$c}__link,
+    &:focus #{$c}__link {
+        color: map.get($promo-theme, "title-color-hover;");
+        text-decoration: 1px soild currentcolor;
+    }
+
+    &__link-cover {
+        position: absolute;
+        inset: 0;
+    }
+
+    &__link:focus {
+        outline: 0;
+
+        .promo__link-cover {
+            outline: 4px solid map.get($promo-theme, "focus-outline-color;");
+            border-radius: 4px;
+        }
+    }
+
+    &__excerpt {
+        font-size: type.$text-xs;
+    }
+
+    &__gradient {
+        position: absolute;
+        inset: 0;
+
+        @extend %bg-gradient-green-900;
+    }
+
+    &--play-button {
+        #{$c}__image-wrapper {
+            @extend %play-video-button;
+        }
+
+        &:hover #{$c}__image-wrapper {
+            @extend %play-video-button-hover;
+        }
+    }
+}
+
+/* ------------------------------
+ * Default promo
+ * ------------------------------ */
+.promo {
+    @include promo(colors.$promo-theme-light);
+
+    border: 5px solid teal;
+}
+
+/* ------------------------------
+ * Promo column
+ * ------------------------------ */
+.promo--column.promo--gradient-overlay .promo__title,
+.promo--column.promo--gradient-overlay .promo__link {
+    border: 1px solid white;
+}
+
+.promo--column {
+    position: relative;
+    margin-bottom: 2rem;
+
+    &:last-of-type {
+        margin-bottom: unset;
+    }
+
+    .promo {
+        &__description {
+            p:last-of-type {
+                margin-bottom: 0;
+            }
+        }
+    }
+
+    &.promo--gradient-overlay {
+        border: 3px solid pink;
+
+        .promo {
+            @include promo(colors.$promo-theme-dark);
+
+            @debug colors.$promo-theme-dark;
+            &__link {
+                border: 1px solid gold;
+                color: yellow;
+            }
+        }
+    }
+
+    /* gradientOverlay: true */
+    &.promo--gradient-overlay {
+        .promo {
+            &__content {
+                border: 4px solid orange;
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                padding: 1rem;
+            }
+        }
+    }
+}
+
+/* ------------------------------
+ * Promo row 
+ * ------------------------------ */
+.promo--row {
+    margin-bottom: 2rem;
+    display: grid;
+    grid-template-rows: min-content min-content 1fr;
+    grid-template-areas:
+        "image content"
+        "image content"
+        "image content";
+
+    &:last-of-type {
+        margin-bottom: unset;
+    }
+
+    /* Add grid column for image */
+    &:has(.promo__image) {
+        grid-template-columns: minmax(150px, 40%) 1fr;
+        column-gap: 0.75em;
+
+        @screen md {
+            column-gap: 1.25em;
+        }
+
+        .promo {
+            &__image-wrapper {
+                grid-row: 1 / span 3;
+                grid-column-start: 1;
+            }
+
+            &__content {
+                grid-column-start: 2;
+                align-self: start;
+            }
+        }
+    }
+
+    /* imageSize: small */
+    &.promo--image-small {
+        grid-template-columns: minmax(150px, 25%) 1fr;
+    }
+
+    /* imagePosition: right */
+    &.promo--image-right {
+        grid-template-columns: 1fr minmax(150px, 40%);
+
+        .promo__image-wrapper {
+            grid-column-start: 2;
+        }
+
+        .promo__content {
+            grid-column-start: 1;
+        }
+    }
+
+    /* imagePosition: alternate */
+    &.promo--image-alternate {
+        &:nth-child(even) {
+            grid-template-columns: 1fr minmax(150px, 40%);
+
+            .promo__image-wrapper {
+                grid-column-start: 2;
+            }
+
+            .promo__content {
+                grid-column-start: 1;
+            }
+        }
+    }
+
+    /* 
+     * imagePosition: alternate
+     * imageSize: small 
+     */
+    &.promo--image-alternate.promo--image-small {
+        &:nth-child(odd) {
+            grid-template-columns: minmax(150px, 25%) 1fr;
+        }
+
+        &:nth-child(even) {
+            grid-template-columns: 1fr minmax(150px, 25%);
+        }
+    }
+}

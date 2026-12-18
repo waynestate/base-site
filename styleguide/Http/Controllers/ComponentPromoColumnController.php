@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Faker\Factory;
 use Factories\GenericPromo;
 
-class ComponentSinglePromoController extends Controller
+class ComponentPromoColumnController extends Controller
 {
     /**
      * Construct the controller.
@@ -78,91 +78,74 @@ class ComponentSinglePromoController extends Controller
                     'filename' => 'accordion-styleguide',
                 ],
             ],
+
+            // Promo column 1
             'promo-column-1' => [
                 'data' => app(GenericPromo::class)->create(1, false, [
                     'excerpt' => '',
                 ]),
                 'component' => [
-                    'heading' => 'Promo column',
+                    'heading' => 'Default promo column',
                     'filename' => 'promo-column',
                 ],
             ],
+            'accordion-101' => [
+                'data' => [
+                    0 => [
+                        'promo_item_id' => 'component_config_promo_column_1',
+                        'title' => 'Default promo column',
+                        'description' => '',
+                        'tr1' => [
+                            'Page field' => 'modular-promo-column',
+                            'Data' => '{
+"id": 0,
+"heading": "Default promo row"
+}',
+                        ],
+                    ],
+                ],
+                'component' => [
+                    'filename' => 'accordion-styleguide',
+                    'classes' => '-mt-gutter-sm'
+                ],
+            ],
+
+
+
+            // Gradient overlay promo column
             'promo-column-2' => [
                 'data' => app(GenericPromo::class)->create(1, false, [
                     'description' => '',
                 ]),
                 'component' => [
-                    'heading' => 'Gradient overlay',
+                    'heading' => 'Gradient overlay promo column',
                     'filename' => 'promo-column',
                     'gradientOverlay' => true,
                 ],
             ],
-            'promo-row-1' => [
-                'data' => app(GenericPromo::class)->create(1, false, [
-                    'excerpt' => '',
-                    'link' => '#',
-                ]),
+            'accordion-102' => [
+                'data' => [
+                    0 => [
+                        'promo_item_id' => 'component_config_promo_column_2',
+                        'title' => 'Gradient overlay promo column',
+                        'description' => '',
+                        'tr1' => [
+                            'Page field' => 'modular-promo-column',
+                            'Data' => '{
+"id": 0,
+"heading": "Gradient overlay promo column"
+}',
+                        ],
+                    ],
+                ],
                 'component' => [
-                    'heading' => 'Promo row',
-                    'filename' => 'promo-row',
+                    'filename' => 'accordion-styleguide',
+                    'classes' => '-mt-gutter-sm'
                 ],
             ],
-            'promo-row-2' => [
-                'data' => app(GenericPromo::class)->create(1, false, [
-                    'relative_url' => '',
-                    'link' => '',
-                    'excerpt' => '',
-                    'youtube_id' => '',
-                    'title' => 'Content promo row without images',
-                    'description' => 'Without a component heading, promo item titles are h2. <br />With a component heading, the promo item titles are h3.',
-                ]),
-                'component' => [
-                    'heading' => '',
-                    'filename' => 'promo-row',
-                ],
-            ],
-            'promo-row-3' => [
-                'data' => app(GenericPromo::class)->create(1, false, [
-                    'relative_url' => '',
-                    'link' => '',
-                    'excerpt' => '',
-                    'youtube_id' => '',
-                    'title' => 'Promo row item title',
-                    'description' => $this->faker['faker']->paragraph(8).' <a href="#">'.$this->faker['faker']->sentence.'</a>',
-                ]),
-                'component' => [
-                    'heading' => 'Promo row with heading',
-                    'filename' => 'promo-row',
-                ],
-            ],
-            'promo-row-4' => [
-                'data' => app(GenericPromo::class)->create(1, false, [
-                    'relative_url' => '',
-                    'link' => '',
-                    'excerpt' => '',
-                    'youtube_id' => '',
-                    'title' => 'Promo item title without component heading',
-                    'description' => $this->faker['faker']->paragraph(8).' <a href="#">'.$this->faker['faker']->sentence.'</a>',
-                ]),
-                'component' => [
-                    'filename' => 'promo-row',
-                ],
-            ],
-            'promo-column-5' => [
-                'data' => app(GenericPromo::class)->create(1, false, [
-                    'relative_url' => '',
-                    'link' => '',
-                    'excerpt' => '',
-                    'youtube_id' => '',
-                    'title' => 'Content promo columns without images',
-                    'description' => 'Promo column component headings are h2.<br />With or without a component heading, promo item titles are h3.',
-                ]),
-                'component' => [
-                    'heading' => '',
-                    'filename' => 'promo-row',
-                ],
-            ],
-            'promo-column-6' => [
+
+            // No image
+            'promo-column-3' => [
                 'data' => app(GenericPromo::class)->create(1, false, [
                     'relative_url' => '',
                     'link' => '',
@@ -172,22 +155,28 @@ class ComponentSinglePromoController extends Controller
                     'description' => $this->faker['faker']->paragraph(8).' <a href="#">'.$this->faker['faker']->sentence.'</a>',
                 ]),
                 'component' => [
-                    'heading' => '',
+                    'heading' => 'No image',
                     'filename' => 'promo-column',
                 ],
             ],
-            'promo-column-7' => [
-                'data' => app(GenericPromo::class)->create(1, false, [
-                    'relative_url' => '',
-                    'link' => '',
-                    'excerpt' => '',
-                    'youtube_id' => '',
-                    'title' => 'Promo column item title 2',
-                    'description' => $this->faker['faker']->paragraph(8).' <a href="#">'.$this->faker['faker']->sentence.'</a>',
-                ]),
+            'accordion-103' => [
+                'data' => [
+                    0 => [
+                        'promo_item_id' => 'component_config_promo_column_3',
+                        'title' => 'Gradient overlay promo column',
+                        'description' => '',
+                        'tr1' => [
+                            'Page field' => 'modular-promo-column',
+                            'Data' => '{
+"id": 0,
+"heading": "Gradient overlay promo column"
+}',
+                        ],
+                    ],
+                ],
                 'component' => [
-                    'heading' => '',
-                    'filename' => 'promo-column',
+                    'filename' => 'accordion-styleguide',
+                    'classes' => '-mt-gutter-sm'
                 ],
             ],
         ];
