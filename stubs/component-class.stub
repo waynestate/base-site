@@ -2,6 +2,15 @@
 
 namespace App\View\Components;
 
+/**
+ * Dummy Component
+ *
+ * What the component is for, in one sentence. Optionally a second sentence on when to use it.
+ *
+ * @group Promo lists
+ * @item title  What the title does in this component
+ * @setting exampleSetting  What it does, its allowed values and its default
+ */
 class DummyComponent extends BaseComponent
 {
 }

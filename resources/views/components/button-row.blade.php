@@ -1,7 +1,3 @@
-{{--
-    $button => array // ['title', 'link']
-    $component['buttonSize'] => string // 'large'
---}}
 <ul class="grid md:grid-cols-{{ $colCountMd }} xl:grid-cols-{{ $colCountXl }} xl:mx-0 items-start gap-x-4 gap-y-2">
     @foreach($data as $button)
         <li class="block text-center">

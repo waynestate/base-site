@@ -1,23 +1,3 @@
-{{--
-    Mailing list subscribe form, posting directly to the WSU Formy
-    subscriptions service. Requires a Formy subscribe form to already be
-    set up for the site (list, form_id, and reCAPTCHA sitekey all come from that form).
-
-    $data => array [
-        ['title', 'description', 'relative_url', 'filename_alt_text']
-        ... Promotion item from "id" field
-    ]
-    $component => array [
-        "filename" => "listserv-subscribe-row",
-        "list" => "your-list-slug", // Required. Formy subscriptions list slug.
-        "form_id" => "4970", // Required. Formy form id, e.g. from "form-4970".
-        "sitekey" => "your-recaptcha-sitekey", // Required. Google reCAPTCHA site key for the form.
-        "id" => 000000, // Optional. Promotion group ID providing heading, description, and image.
-        "campaign" => [], // Optional. Extra query params appended to the form action.
-        "formHeading" => "Subscribe to our mailing list", // Optional fallback when no promo group is used.
-        "image" => "/path/to/image.png", // Optional fallback image.
-    ]
---}}
 @if(!empty($component['list']) && !empty($component['form_id']) && !empty($component['sitekey']))
     <div class="flex flex-col md:flex-row md:items-center">
         @if(!empty($image))

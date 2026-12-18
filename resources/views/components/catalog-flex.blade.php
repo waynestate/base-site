@@ -1,6 +1,3 @@
-{{--
-    $data => array // ['title', 'excerpt', 'description', 'link', 'filename_url', 'filename_alt_text']
---}}
 <div class="catalog">
     <div class="catalog__flex {{ $component['catalogClass'] ?? 'gap-y-8 gap-x-6 mt-6' }}">
         @foreach($data as $item)

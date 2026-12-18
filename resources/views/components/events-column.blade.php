@@ -1,7 +1,3 @@
-{{--
-    $events => array // ['title', 'url', 'date', 'start_time', 'is_all_day']
-    $link_text => string // 'More events'
---}}
 <ul>
     @foreach($data as $key => $dates)
         @foreach($dates as $event)

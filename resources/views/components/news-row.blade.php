@@ -1,10 +1,3 @@
-{{--
-    $news => array // [['news_id', 'slug', 'title', filename]]
-    $site => array // ['subsite-folder']
-    $heading => string // 'News'
-    $url => string '/news.php'
-    $link_text => string // 'More news'
---}}
 @if(!empty($data))
     <ul class="grid gap-x-6 gap-y-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-{{ !empty($component['limit']) ? $component['limit'] : '4' }}">
         @foreach($data as $item)
