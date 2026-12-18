@@ -36,6 +36,7 @@ class ModularPageRepository implements ModularPageRepositoryContract
         'events-featured-row' => EventsComponent::class,
         'news-column' => NewsComponent::class,
         'news-featured-column' => NewsComponent::class,
+        'news-feature-grid' => NewsComponent::class,
         'news-row' => NewsComponent::class,
         'news-and-events' => NewsAndEventsComponent::class,
         'news-and-events-row' => NewsAndEventsComponent::class,
