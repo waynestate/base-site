@@ -1,0 +1,137 @@
+/* Gold bullets */
+ul.gold-bullets,
+.gold-bullets ul:not(.accordion) {
+    @apply list-disc ml-8;
+
+    > li::marker {
+        @apply text-gold;
+    }
+}
+
+/* Green bullets */
+ul.green-bullets,
+.green-bullets ul:not(.accordion) {
+    @apply list-disc ml-8;
+
+    > li::marker {
+        @apply text-green;
+    }
+}
+
+/* Dark */
+.list-dark {
+    @apply bg-green-700 text-white p-6;
+
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        @apply text-white;
+    }
+
+    h2,
+    h3 {
+        @apply mt-0 text-2xl font-bold;
+    }
+
+    a:not([class*='button']) {
+        @apply text-white;
+    }
+
+    li a:not([class*='button']) {
+        @apply font-bold underline decoration-1 decoration-white/50 underline-offset-8;
+
+        &:hover,
+        &:focus {
+            @apply decoration-white;
+        }
+    }
+
+    ul:not(.accordion) {
+        @apply list-disc ml-8;
+
+        > li {
+            @apply mb-2 leading-relaxed;
+
+            &::marker {
+                @apply text-gold;
+
+                font-size: 1.25em;
+            }
+        }
+    }
+
+    &:not(.component__container) {
+        @apply my-6 pt-4 pb-7;
+    }
+
+    &.component__container {
+        @apply pb-5;
+    }
+}
+
+/* Featured */
+.list-featured {
+    @apply relative bg-gray-100 p-8 mt-3 ml-3;
+
+    /* Gold frame behind the box */
+    &::before {
+        @apply absolute border-2 border-gold pointer-events-none -top-3 -left-3 right-3 bottom-3;
+
+        content: '';
+    }
+
+    h2,
+    h3 {
+        @apply mt-0 text-2xl font-bold text-green;
+    }
+
+    a {
+        @apply relative;
+    }
+
+    ul:not(.accordion) {
+        @apply list-disc ml-8;
+    }
+
+    &:not(.component__container) {
+        @apply mt-9 mb-6 pt-6 pb-10;
+    }
+
+    &.component__container {
+        @apply pt-5 pb-8 mr-0;
+    }
+}
+
+/* Columns, items run down each column so wrapped items leave no gaps */
+ul.list-columns-2,
+.list-columns-2 ul:not(.accordion) {
+    @apply gap-x-12 md:columns-2;
+
+    > li {
+        @apply break-inside-avoid;
+    }
+}
+
+ul.list-columns-3,
+.list-columns-3 ul:not(.accordion) {
+    @apply gap-x-12 md:columns-3;
+
+    > li {
+        @apply break-inside-avoid;
+    }
+}
+
+/* No bullets */
+.content ul.list-none,
+ul.list-none,
+.list-none ul:not(.accordion) {
+    list-style-type: none;
+    margin-left: 0;
+}
+
+/* List component */
+.list-component {
+    @apply pb-2;
+}
