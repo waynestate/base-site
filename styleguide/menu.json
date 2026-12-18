@@ -261,6 +261,16 @@
                 "relative_url": "/styleguide/component/flag",
                 "submenu": []
             },
+            "10001": {
+                "menu_item_id": 10001,
+                "is_active": 1,
+                "page_id": 10001,
+                "target": "",
+                "display_name": "Gallery",
+                "class_name": "",
+                "relative_url": "/styleguide/component/gallery",
+                "submenu": []
+            },
             "122100": {
                 "menu_item_id": 122100,
                 "is_active": 1,
