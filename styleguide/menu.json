@@ -583,6 +583,16 @@
                 "relative_url": "/styleguide/component/tabs",
                 "submenu": []
             },
+            "10000": {
+                "menu_item_id": 10000,
+                "is_active": 1,
+                "page_id": 10000,
+                "target": "",
+                "display_name": "News Feature Grid",
+                "class_name": "",
+                "relative_url": "/styleguide/component/newsfeaturegrid",
+                "submenu": []
+            },
             "9999": {
                 "menu_item_id": 9999,
                 "is_active": 1,

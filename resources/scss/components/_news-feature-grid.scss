@@ -1,0 +1,114 @@
+@use '../utilities/colors' as colors;
+@use '../utilities/type' as type;
+
+.news-feature-grid {
+    &__stories,
+    &__list {
+        min-width: 0;
+    }
+
+    &--with-list {
+        display: grid;
+        gap: 2rem;
+    }
+
+    &__featured-link {
+        position: relative;
+        display: block;
+        margin-block-end: 1.5rem;
+        background-color: colors.$green-800;
+    }
+
+    &__featured-image {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    &__featured-overlay {
+        position: absolute;
+        inset: auto 0 0;
+        background-image: radial-gradient(300% 100% at 50% 100%, rgba(colors.$green-900, 0.93) 0%, transparent 100%);
+    }
+
+    &__featured-title {
+        position: relative;
+        padding: 2rem 1rem 1rem;
+        color: colors.$white;
+        font-size: type.$text-xl;
+        font-weight: bold;
+        line-height: 1.75rem;
+    }
+
+    &__secondary {
+        display: grid;
+        gap: 1.5rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__secondary-link {
+        display: block;
+    }
+
+    &__secondary-image {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+    }
+
+    &__secondary-title {
+        margin-block-start: 0.5rem;
+        color: colors.$green-800;
+        font-weight: bold;
+        line-height: 1.375;
+    }
+
+    &__featured-link:hover &__featured-title,
+    &__featured-link:focus-visible &__featured-title,
+    &__secondary-link:hover &__secondary-title,
+    &__secondary-link:focus-visible &__secondary-title {
+        text-decoration: underline;
+    }
+
+    &__more {
+        margin-block-start: 1.5rem;
+    }
+
+    @media (min-width: 576px) {
+        &__secondary {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (min-width: 732px) {
+        &--with-list {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        &--list-left &__stories {
+            order: 2;
+        }
+
+        &--list-left &__list {
+            order: 1;
+        }
+    }
+
+    @media print {
+        &__featured-overlay {
+            background-image: none;
+        }
+    }
+}
+
+.news-feature-grid-example {
+    margin-block-end: 3rem;
+    padding-inline: 1rem;
+
+    &__heading {
+        margin-block-end: 1.5rem;
+    }
+}
