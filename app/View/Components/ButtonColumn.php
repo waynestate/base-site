@@ -11,7 +11,7 @@ namespace App\View\Components;
  * @item title                   Button text
  * @item link                    Where the button goes; no link, no button
  * @item excerpt                 Optional second line of text
- * @item option                  Button style: Default, Green, Green gradient or Image
+ * @item option                  Button style: Default, Green, Green gradient, Gold, Gold gradient or Image. Image is per button; the other styles come from the last item that names one and apply to every button
  * @item relative_url            Icon beside the text, or the whole button when the style is Image
  * @item filename_alt_text       Alt text for that image (an Image button falls back to the title)
  * @item secondary_relative_url  Image button only: SVG drawn over the image, the same size
@@ -23,6 +23,7 @@ namespace App\View\Components;
  * @setting showExcerpt      false hides every item's excerpt
  * @setting option           Button style for every button, overriding each item's option
  * @setting buttonSize       large for bigger buttons
+ * @setting columns          1 keeps buttons their natural width instead of full width
  */
 class ButtonColumn extends BaseComponent
 {
