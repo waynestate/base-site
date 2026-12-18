@@ -2,7 +2,7 @@
 
 @section('content')
     @include('partials.page-title', ['title' => $base['page']['title']])
-    @include('components.page-content')
+    <x-page-content :base="$base" />
 
     @include('components.contact-tables', ['data' => $profiles ?? [], 'component' => ['anchors' => $anchors ?? []]])
 @endsection

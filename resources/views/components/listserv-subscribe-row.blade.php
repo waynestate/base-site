@@ -18,6 +18,10 @@
         "image" => "/path/to/image.png", // Optional fallback image.
     ]
 --}}
+@props([
+    'data' => [],
+    'component' => [],
+])
 @if(!empty($component['list']) && !empty($component['form_id']) && !empty($component['sitekey']))
     @php
         $item = current($data) ?: [];

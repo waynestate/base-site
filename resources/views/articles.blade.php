@@ -2,7 +2,7 @@
 
 @section('content')
     @include('partials.page-title')
-    @include('components.page-content')
+    <x-page-content :base="$base" />
 
     @if(!empty($articles['data']))
         <ul>

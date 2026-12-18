@@ -2,7 +2,7 @@
 
 @section('content')
     @include('partials.page-title', ['title' => $base['page']['title']])
-    @include('components.page-content')
+    <x-page-content :base="$base" />
 
     @if($hide_filtering == false)
         <form name="departments" method="get" class="filter formy mb-6">
