@@ -50,7 +50,7 @@ class AppServiceProvider extends ServiceProvider
                 }
             }
 
-            return "<?php echo view('components.image-lazy', ['src' => $params[0], 'alt' => $params[1], 'class' => $params[2]])->render(); ?>";
+            return "<?php echo view('partials.image-lazy', ['src' => $params[0], 'alt' => $params[1], 'class' => $params[2]])->render(); ?>";
         });
 
         Blade::directive('svg', function ($expression) {

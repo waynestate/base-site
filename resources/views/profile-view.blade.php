@@ -13,17 +13,17 @@
 
             <div class="content">
                 @if(!empty($profile['data']['Title']))
-                    @include('components.profile-field', ['field' => 'Title', 'data' => $profile['data']['Title'], 'tag' => 'p'])
+                    @include('partials.profile-field', ['field' => 'Title', 'data' => $profile['data']['Title'], 'tag' => 'p'])
                 @endif
 
                 @foreach($profile['data'] as $field=>$data)
                     @if(in_array($field, $contact_fields))
-                        @include('components.profile-field', ['field' => $field, 'data' => $data, 'tag' => 'p'])
+                        @include('partials.profile-field', ['field' => $field, 'data' => $data, 'tag' => 'p'])
                     @endif
                 @endforeach
 
                 @if(!empty($profile['data']['Youtube Videos']))
-                    @include('components.profile-field', ['field' => 'Youtube Videos', 'data' => $profile['data']['Youtube Videos']])
+                    @include('partials.profile-field', ['field' => 'Youtube Videos', 'data' => $profile['data']['Youtube Videos']])
                 @endif
              </div>
         </div>

@@ -23,7 +23,7 @@ final class ProfileRowTest extends TestCase
             ],
         ];
 
-        $rendered = view('components.profile-row', [
+        $rendered = view('partials.profile-row', [
             'profile' => $profile,
         ])->render();
 
@@ -47,7 +47,7 @@ final class ProfileRowTest extends TestCase
             ],
         ];
 
-        $rendered = view('components.profile-row', [
+        $rendered = view('partials.profile-row', [
             'profile' => $profile,
             'headingLevel' => 'h3',
         ])->render();

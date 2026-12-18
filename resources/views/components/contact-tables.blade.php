@@ -57,7 +57,7 @@
                         @foreach($tableFields as $field)
                             <td>
                                 @if(!empty($profile['data'][$field]))
-                                    @include('components.profile-field', ['field' => $field, 'data' => $profile['data'][$field]])
+                                    @include('partials.profile-field', ['field' => $field, 'data' => $profile['data'][$field]])
                                 @endif
                             </td>
                         @endforeach
