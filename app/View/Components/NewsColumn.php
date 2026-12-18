@@ -18,6 +18,7 @@ namespace App\View\Components;
  * @setting featured    true lists only featured articles
  * @setting news_route  Path of the "More news" link, after the site folder (default the base news listing)
  * @setting link_text   Text of that link (default More news)
+ * @setting show_more   false hides the More news link
  */
 class NewsColumn extends BaseComponent
 {

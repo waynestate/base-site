@@ -23,6 +23,7 @@ namespace App\View\Components;
  * @setting news_route  Path of the "More news" link, after the site folder (default the base news listing)
  * @setting cal_name    Calendar path for the "More events" link (default the site's events path)
  * @setting link_text   Text of both links (default More news and More events)
+ * @setting show_more   false hides the More news link
  */
 class NewsAndEventsRow extends BaseComponent
 {
