@@ -155,6 +155,7 @@ extractreleasepack_on_remote
 syncshareddata_remotesrc
 baseenvlink_remoterelease
 prepare_remoterelease
+migrate_remote_release
 link_newrelease_on_remote
 cache_remote_release
 cleanup_oldreleases_on_remote
@@ -341,6 +342,47 @@ echo "RemoteRelease Environment file setup Done.";
     chmod -R g+s {{ $release_dir }}/{{ $release }}
     chmod -R 02770 {{ $release_dir }}/{{ $release }}/bootstrap/cache
     echo "RemoteRelease Prepare Done.";
+@endtask
+
+@task('migrate_remote_release', ['on' => $remote_server])
+shopt -s expand_aliases
+source ~/.bashrc
+if [ -f {{ $app_base }}/.env ]; then
+    DB_CONN=$(grep -E '^DB_CONNECTION=' {{ $app_base }}/.env | tail -n 1 | cut -d '=' -f2- | tr -d '"' | tr -d "'")
+    DB_PATH=$(grep -E '^DB_DATABASE=' {{ $app_base }}/.env | tail -n 1 | cut -d '=' -f2- | tr -d '"' | tr -d "'")
+
+    if [ "$DB_CONN" = "sqlite" ] && [ -n "$DB_PATH" ] && [ "$DB_PATH" != ":memory:" ]; then
+        DB_DIR=$(dirname "$DB_PATH")
+        if [ ! -d "$DB_DIR" ]; then
+            echo "Creating SQLite directory: $DB_DIR";
+            mkdir -p -m 02770 "$DB_DIR";
+            chgrp {{ $serviceowner }} "$DB_DIR" 2>/dev/null || true;
+            chmod g+s "$DB_DIR";
+        fi
+        if [ ! -f "$DB_PATH" ]; then
+            echo "Creating SQLite database file: $DB_PATH";
+            touch "$DB_PATH";
+            chmod 0660 "$DB_PATH";
+            chgrp {{ $serviceowner }} "$DB_PATH" 2>/dev/null || true;
+        fi
+    fi
+
+    if [ -n "$DB_PATH" ] && [ "$DB_PATH" != ":memory:" ]; then
+        echo "Running database migrations...";
+        php84 {{ $release_dir }}/{{ $release }}/artisan migrate --force
+        echo "Migrations done.";
+    fi
+
+    CONTENT_SRC=$(grep -E '^CONTENT_SOURCE=' {{ $app_base }}/.env | tail -n 1 | cut -d '=' -f2- | tr -d '"' | tr -d "'")
+    CONTENT_SID=$(grep -E '^CONTENT_SITE_ID=' {{ $app_base }}/.env | tail -n 1 | cut -d '=' -f2- | tr -d '"' | tr -d "'")
+    WEBHOOK_SEC=$(grep -E '^CMS_WEBHOOK_SECRET=' {{ $app_base }}/.env | tail -n 1 | cut -d '=' -f2- | tr -d '"' | tr -d "'")
+
+    if [ "$CONTENT_SRC" = "local" ] && [ -n "$CONTENT_SID" ] && [ -n "$WEBHOOK_SEC" ]; then
+        echo "Syncing local content store for site $CONTENT_SID...";
+        php84 {{ $release_dir }}/{{ $release }}/artisan content:sync --site="$CONTENT_SID"
+        echo "Content sync done.";
+    fi
+fi
 @endtask
 
 @task('cache_remote_release', ['on' => $remote_server])

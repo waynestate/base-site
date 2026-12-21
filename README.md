@@ -71,6 +71,41 @@ Styles go through Dart Sass first and then PostCSS (Tailwind + autoprefixer, see
 * Production: `envoy run deploy --on="production"` or `make deployproduction`
 * Any branch: `envoy run deploy --branch=feature/feature`
 
+## Local Content Store (Zero-API Runtime)
+
+Base can serve pages, menus, promotions, profiles, news, and events entirely from a local database (`sqlite` locally or `mysql` on Laravel Cloud) with **0 runtime API calls** and a pre-generated static `public/sitemap.xml`.
+
+### Configuration (`.env`)
+
+```env
+# Database (for Envoy SQLite deploys, place the file under shared/ so it persists across releases)
+DB_CONNECTION=sqlite
+DB_DATABASE=/path/to/site/shared/storage/app/content.sqlite
+
+# Enable local content mode (defaults to "legacy")
+CONTENT_SOURCE=local
+CONTENT_SITE_ID=1696
+
+# Signed webhook from CMS and Newsroom (POST /_cms/sync)
+CMS_WEBHOOK_SECRET=your-shared-secret
+# after_response (no queue worker needed), queue (Redis/Horizon), or sync
+CMS_WEBHOOK_MODE=after_response
+```
+
+### Syncing content
+
+* Full hydration: `php artisan content:sync` (uses `CONTENT_SITE_ID`, or pass `--site=1696`)
+* Incremental delta sync: `php artisan content:sync --since=auto`
+* Specific areas only: `php artisan content:sync --only=pages,menus,promos,profiles,news,events`
+* Skip sitemap rebuild: `php artisan content:sync --no-sitemap`
+
+During Envoy deploys (`make deploy` / `make deployproduction`), `migrate_remote_release` automatically creates the SQLite file (if configured and not `:memory:`), runs `artisan migrate --force`, and runs `artisan content:sync` whenever `CONTENT_SOURCE=local`, `CONTENT_SITE_ID`, and `CMS_WEBHOOK_SECRET` are all set in the remote `.env`.
+
+### Webhooks & verification headers
+
+* `POST /_cms/sync` verifies `X-Webhook-Signature: sha256=<hmac>` using `CMS_WEBHOOK_SECRET` and pulls only the changed item (`page.updated`, `page.deleted`, `site.updated`, `menu.updated`, `promo.updated`, `promo.deleted`, `profile.updated`, `profile.deleted`, `news.updated`, `news.deleted`, `event.updated`).
+* When `APP_DEBUG=true` (or `CONTENT_DEBUG_HEADERS=true`), responses include `X-Base-Content-Source`, `X-Base-Api-Calls`, and `X-Base-Render-Ms`.
+
 ## Run tests
 
     phpunit
