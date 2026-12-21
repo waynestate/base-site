@@ -110,9 +110,9 @@ final class NewsFeatureGridRenderingTest extends TestCase
     /**
      * Renders a component the way component-loop does: through its class when it has one.
      */
-    private function renderComponent(string $name, array $data): string
+    private function renderComponent(string $name, array $data, array $component = []): string
     {
-        $values = ['data' => $data, 'component' => [], 'base' => []];
+        $values = ['data' => $data, 'component' => $component, 'base' => []];
         $class = component_class($name);
 
         return $class ? Blade::renderComponent(app($class, $values)) : view('components.'.$name, $values)->render();
@@ -120,9 +120,7 @@ final class NewsFeatureGridRenderingTest extends TestCase
 
     private function renderGrid(array $options = [], int $count = 8): string
     {
-        return view('components.news-feature-grid', [
-            'data' => $this->articles($count), 'component' => $options, 'base' => [],
-        ])->render();
+        return $this->renderComponent('news-feature-grid', $this->articles($count), $options);
     }
 
     private function articles(int $count): array
