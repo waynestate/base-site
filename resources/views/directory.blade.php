@@ -4,5 +4,5 @@
     @include('partials.page-title', ['title' => $base['page']['title']])
     <x-page-content :base="$base" />
     
-    @include('components.directory', ['data' => $profiles ?? [], 'component' => []])
+    <x-directory :data="$profiles ?? []" />
 @endsection

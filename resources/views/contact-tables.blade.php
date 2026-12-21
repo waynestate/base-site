@@ -4,5 +4,5 @@
     @include('partials.page-title', ['title' => $base['page']['title']])
     <x-page-content :base="$base" />
 
-    @include('components.contact-tables', ['data' => $profiles ?? [], 'component' => ['anchors' => $anchors ?? []]])
+    <x-contact-tables :data="$profiles ?? []" :component="['anchors' => $anchors ?? []]" />
 @endsection

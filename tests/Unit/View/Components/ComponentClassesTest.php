@@ -3,6 +3,8 @@
 namespace Tests\Unit\View\Components;
 
 use App\View\Components\ButtonColumn;
+use App\View\Components\ContactTables;
+use App\View\Components\Directory;
 use App\View\Components\EventsFeaturedColumn;
 use App\View\Components\EventsFeaturedRow;
 use App\View\Components\IconsColumn;
@@ -10,6 +12,7 @@ use App\View\Components\IconsRow;
 use App\View\Components\IconsTopRow;
 use App\View\Components\NewsFeaturedColumn;
 use App\View\Components\NewsRow;
+use App\View\Components\ProfileListing;
 use App\View\Components\SpotlightColumn;
 use App\View\Components\SpotlightRow;
 use Illuminate\Support\Facades\Blade;
@@ -60,5 +63,28 @@ final class ComponentClassesTest extends TestCase
         ]);
 
         $this->assertStringContainsString('<p>Main content</p>', $html);
+    }
+
+    public static function headingLevels(): array
+    {
+        return [
+            'no heading' => [[], 'h2', 'h2', 'h3'],
+            'h2 heading' => [['heading' => 'People'], 'h3', 'h3', 'h4'],
+            'H3 heading' => [['heading' => 'People', 'headingLevel' => 'H3'], 'h4', 'h4', 'h4'],
+            'h4 heading' => [['heading' => 'People', 'headingLevel' => 'h4'], 'h4', 'h4', 'h4'],
+            'h5 heading' => [['heading' => 'People', 'headingLevel' => 'h5'], 'h2', 'h2', 'h3'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('headingLevels')]
+    public function profile_components_put_their_headings_one_level_below_the_component_heading(array $component, string $listingName, string $group, string $directoryName): void
+    {
+        $directory = new Directory([], $component);
+
+        $this->assertSame($listingName, (new ProfileListing([], $component))->rowHeadingLevel);
+        $this->assertSame($group, (new ContactTables([], $component))->groupHeadingTag);
+        $this->assertSame($group, $directory->groupHeadingTag);
+        $this->assertSame($directoryName, $directory->rowHeadingLevel);
     }
 }

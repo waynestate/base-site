@@ -1,21 +1,3 @@
-{{--
-    $data => array // associative array of ['Group Name' => [profiles...]]
-    $component => array // ['table_fields', 'table_name_link', 'anchors', 'toc_id', 'heading', 'headingLevel']
---}}
-@php
-    $component = $component ?? [];
-    $tableFields = $component['table_fields'] ?? config('base.profile.table_fields');
-    $tableNameLink = $component['table_name_link'] ?? config('base.profile.table_name_link');
-    $anchors = $component['anchors'] ?? [];
-    $tocId = $component['toc_id'] ?? 'directory-contents';
-    $parentHeading = !empty($component['heading']) ? strtolower($component['headingLevel'] ?? 'h2') : null;
-    $groupHeadingTag = match($parentHeading) {
-        'h2' => 'h3',
-        'h3', 'h4' => 'h4',
-        default => 'h2',
-    };
-@endphp
-
 <a id="{{ $tocId }}"></a>
 
 @if(!empty($anchors))

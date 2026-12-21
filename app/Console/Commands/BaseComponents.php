@@ -13,9 +13,9 @@ use Illuminate\Support\Str;
 class BaseComponents extends Command
 {
     /**
-     * Arrays a component reads that aren't its items.
+     * Arrays a component reads that aren't its items (value is one value of a profile field, in partials/profile-field).
      */
-    private const NOT_ITEMS = ['base', 'component', 'data', 'extracted', 'hero', 'promos', 'this'];
+    private const NOT_ITEMS = ['base', 'component', 'data', 'extracted', 'hero', 'promos', 'this', 'value'];
 
     /**
      * Other code that reads a component's items and settings, by view name.
@@ -118,11 +118,11 @@ class BaseComponents extends Command
 
         $items = array_map(fn (array $read) => $read[2], array_filter($reads, fn (array $read) => ! in_array($read[1], self::NOT_ITEMS, true)));
 
-        return [array_values(array_unique($items)), array_values(array_unique($settings[1])), array_values(array_unique($derived[1]))];
+        return [array_values(array_unique($items)), array_values(array_unique($settings[1])), array_values(array_unique([...$derived[1], ...$this->repositoryDerived()]))];
     }
 
     /**
-     * A component class's code without its comments, followed by the code of every other component class it calls (ButtonRow::buttonClasses()), once each.
+     * A component class's code without its comments, followed by the code of the component class it extends and every other one it calls (ButtonRow::buttonClasses()), once each.
      */
     private function classSource(string $class, array &$seen = []): string
     {
@@ -135,9 +135,9 @@ class BaseComponents extends Command
         $seen[$class] = true;
         $source = preg_replace(['#/\*.*?\*/#s', '#^\s*//[^\n]*#m'], '', file_get_contents($path));
 
-        preg_match_all('/\b([A-Z]\w+)::/', $source, $calls);
+        preg_match_all('/\bextends\s+([A-Z]\w+)|\b([A-Z]\w+)::/', $source, $calls);
 
-        foreach ($calls[1] as $call) {
+        foreach (array_filter([...$calls[1], ...$calls[2]]) as $call) {
             $source .= $this->classSource($call, $seen);
         }
 
@@ -149,11 +149,24 @@ class BaseComponents extends Command
      */
     private function repositorySettings(): array
     {
-        $source = implode('', array_map('file_get_contents', [app_path('Repositories/ModularPageRepository.php'), ...glob(app_path('ModularComponents/*.php'))]));
-
-        preg_match_all('/(?:\$component|\[\$name\])\[[\'"](\w+)[\'"]\]/', $source, $settings);
+        preg_match_all('/(?:\$component|\[\$name\])\[[\'"](\w+)[\'"]\](?!(?:\[\])?\s*=(?![=>]))/', $this->repositorySource(), $settings);
 
         return array_values(array_unique($settings[1]));
+    }
+
+    /**
+     * Settings ModularPageRepository and its resolvers set for the view and never read, so nobody enters them (contact-tables' anchors and toc_id).
+     */
+    private function repositoryDerived(): array
+    {
+        preg_match_all('/\$component\[[\'"](\w+)[\'"]\](?:\[\])?\s*=(?![=>])/', $this->repositorySource(), $set);
+
+        return array_values(array_diff(array_unique($set[1]), $this->repositorySettings()));
+    }
+
+    private function repositorySource(): string
+    {
+        return implode('', array_map('file_get_contents', [app_path('Repositories/ModularPageRepository.php'), ...glob(app_path('ModularComponents/*.php'))]));
     }
 
     /**
