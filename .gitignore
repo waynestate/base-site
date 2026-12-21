@@ -24,3 +24,5 @@ cs_fixer_tmp*
 .env.backup
 /tools
 AGENTS.md
+/database/*.sqlite
+/public/sitemap.xml
