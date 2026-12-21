@@ -463,10 +463,10 @@
                 "relative_url": "/styleguide/component/icons",
                 "submenu": []
             },
-            "10000": {
-                "menu_item_id": 10000,
+            "10002": {
+                "menu_item_id": 10002,
                 "is_active": 1,
-                "page_id": 10000,
+                "page_id": 10002,
                 "target": "",
                 "display_name": "List",
                 "class_name": "",

@@ -15,7 +15,7 @@ class ComponentList extends Page
             'page' => [
                 'controller' => 'ComponentListController',
                 'title' => 'List',
-                'id' => 10000,
+                'id' => 10002,
                 'content' => [
                     'main' => '<p>List promos.</p>',
                 ],
