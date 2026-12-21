@@ -36,6 +36,17 @@ abstract class BaseComponent extends Component
     {
     }
 
+    protected static function headingBelow(array $component): string
+    {
+        $parent = ! empty($component['heading']) ? strtolower($component['headingLevel'] ?? 'h2') : null;
+
+        return match ($parent) {
+            'h2' => 'h3',
+            'h3', 'h4' => 'h4',
+            default => 'h2',
+        };
+    }
+
     public function render(): View
     {
         return view('components.' . Str::kebab(class_basename($this)), ['data' => $this->data]);

@@ -28,6 +28,7 @@ final class ComponentMetadata
         'Promo features',
         'News & events',
         'Buttons',
+        'Profiles',
         'Page content',
         'Forms',
     ];

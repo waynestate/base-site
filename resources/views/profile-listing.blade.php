@@ -16,5 +16,5 @@
         </form>
     @endif
 
-    @include('components.profile-listing', ['data' => $profiles ?? [], 'component' => []])
+    <x-profile-listing :data="$profiles ?? []" />
 @endsection
