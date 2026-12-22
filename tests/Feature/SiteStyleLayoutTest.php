@@ -74,4 +74,10 @@ final class SiteStyleLayoutTest extends TestCase
         $this->assertStringNotContainsString('assets/main-CCCC.css', $html);
         $this->assertStringNotContainsString('assets/main-DDDD.js', $html);
     }
+
+    #[Test]
+    public function vite_assets_use_root_relative_urls(): void
+    {
+        $this->assertSame('/../tests/Fixtures/vite/assets/main-AAAA.css', Vite::asset('resources/scss/main.scss'));
+    }
 }

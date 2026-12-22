@@ -38,6 +38,9 @@ class AppServiceProvider extends ServiceProvider
         // Tell @vite() to look for the manifest in public/_resources/
         Vite::useBuildDirectory('_resources');
 
+        // Root-relative asset URLs, so they never depend on the request's scheme or host
+        Vite::createAssetPathsUsing(fn (string $path): string => '/'.$path);
+
         // Allow http when on www-dev
         if (App::environment('dev')) {
             URL::forceScheme('http');
