@@ -54,6 +54,10 @@ class PromoRepository implements RequestDataRepositoryContract, PromoRepositoryC
      */
     public function getPromoView($id)
     {
+        if (! is_scalar($id) || ! preg_match('/^\d+$/', (string) $id)) {
+            return ['promotion' => [], 'promo' => []];
+        }
+
         $params = [
             'method' => 'cms.promotions.info',
             'promo_item_id' => $id,
