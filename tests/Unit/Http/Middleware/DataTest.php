@@ -123,6 +123,28 @@ final class DataTest extends TestCase
     }
 
     #[Test]
+    public function query_string_any_should_not_override_route_any_in_path(): void
+    {
+        $request = Request::create('/profile/aa5629?any=other-subsite/', 'GET');
+        $request->setRouteResolver(function () use ($request) {
+            return (new Route('GET', '{any?}profile/{accessid?}', []))
+                ->where(['any' => '.*', 'accessid' => '[a-zA-Z]{2}\d{4}'])
+                ->bind($request);
+        });
+
+        $this->assertEquals('profile', app(Data::class)->getPathFromRequest($request));
+
+        $subsiteRequest = Request::create('/subsite/profile/aa5629?any=evil/', 'GET');
+        $subsiteRequest->setRouteResolver(function () use ($subsiteRequest) {
+            return (new Route('GET', '{any?}profile/{accessid?}', []))
+                ->where(['any' => '.*', 'accessid' => '[a-zA-Z]{2}\d{4}'])
+                ->bind($subsiteRequest);
+        });
+
+        $this->assertEquals('subsite/profile', app(Data::class)->getPathFromRequest($subsiteRequest));
+    }
+
+    #[Test]
     public function meta_image_overrides_should_work(): void
     {
         $request = new Request();
