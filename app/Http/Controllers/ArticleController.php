@@ -38,30 +38,36 @@ class ArticleController extends Controller
      */
     public function index(Request $request): View
     {
+        $slug = $request->route('slug');
+        $slug = is_string($slug) ? $slug : null;
+
+        $raw_page = $request->query('page');
+        $page = is_scalar($raw_page) && preg_match('/^\d+$/', (string) $raw_page) ? (int) $raw_page : null;
+
         $topics = $this->topic->listing($request->data['base']['site']['news']['application_id'], $request->data['base']['site']['subsite-folder']);
 
         if (! empty($topics['topics']['data'])) {
-            $topics['topics']['data'] = $this->topic->setSelected($topics['topics']['data'], $request->slug);
+            $topics['topics']['data'] = $this->topic->setSelected($topics['topics']['data'], $slug);
 
             $selected_topic = collect($topics['topics']['data'])->firstWhere('selected', true);
         }
 
-        if (! empty($request->slug) && empty($selected_topic['selected'])) {
+        if (! empty($slug) && empty($selected_topic['selected'])) {
             abort(404);
         }
 
-        $articles = $this->article->listing($request->data['base']['site']['news']['application_id'], 25, $request->query('page'), ! empty($selected_topic['topic_id']) ? $selected_topic['topic_id'] : null);
+        $articles = $this->article->listing($request->data['base']['site']['news']['application_id'], 25, $page, ! empty($selected_topic['topic_id']) ? $selected_topic['topic_id'] : null);
 
         // 404 if no articles are found and we are trying to page which doesn't exist
         if (
-            $request->query('page') > 0 &&
+            $page > 0 &&
             empty($articles['articles']['data'])
         ) {
             abort(404);
         }
 
         if (! empty($articles['articles']['meta'])) {
-            $articles['articles']['meta'] = $this->article->setPaging($articles['articles']['meta'], $request->query('page'));
+            $articles['articles']['meta'] = $this->article->setPaging($articles['articles']['meta'], $page);
         }
 
         // Force the menu to be shown if categories are found
@@ -90,10 +96,18 @@ class ArticleController extends Controller
             abort(404);
         }
 
-        $article = $this->article->find($request->id, $request->data['base']['site']['news']['application_id'], $request->preview);
+        $id = $request->route('id');
+
+        if (! is_scalar($id) || ! preg_match('/^\d+$/', (string) $id)) {
+            abort(404);
+        }
+
+        $preview = $request->boolean('preview') ? true : null;
+
+        $article = $this->article->find($id, $request->data['base']['site']['news']['application_id'], $preview);
 
         if (empty($article['article']['data'])) {
-            if ($request->preview) {
+            if ($preview) {
                 return redirect($request->server->get('REDIRECT_URL'));
             }
 
@@ -131,7 +145,8 @@ class ArticleController extends Controller
         $topics = $this->topic->listing($request->data['base']['site']['news']['application_id'], $request->data['base']['site']['subsite-folder']);
 
         if (! empty($topics['topics']['data'])) {
-            $topics['topics']['data'] = $this->topic->setSelected($topics['topics']['data'], $request->slug);
+            $slug = $request->route('slug');
+            $topics['topics']['data'] = $this->topic->setSelected($topics['topics']['data'], is_string($slug) ? $slug : null);
 
             $selected_topic = collect($topics['topics']['data'])->firstWhere('selected', true);
         }
