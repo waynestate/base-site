@@ -200,22 +200,24 @@ class ProfileRepository implements ProfileRepositoryContract
             return !empty($selected_ids) ? implode('|', $selected_ids) : (string) $forced_profile_group_id;
         }
 
-        // No selection → all groups
-        if ($selected_group === null) {
+        $selected_ids = $selected_group !== null ? $this->splitGroupIds($selected_group) : [];
+
+        // No valid selection → all groups
+        if (empty($selected_ids)) {
             return implode('|', array_keys($dropdown_groups));
         }
 
-        return implode('|', $this->splitGroupIds($selected_group));
+        return implode('|', $selected_ids);
     }
 
     /**
-     * Split a pipe or comma delimited list of group IDs (accepts | or ,).
+     * Split a pipe or comma delimited list of numeric group IDs (accepts | or ,).
      */
     protected function splitGroupIds($group_ids): array
     {
         return collect(preg_split('/[,\|]+/', (string) $group_ids))
             ->map(fn ($item) => trim($item))
-            ->filter(fn ($item) => $item !== '')
+            ->filter(fn ($item) => preg_match('/^\d+$/', $item) === 1)
             ->unique()
             ->values()
             ->toArray();

@@ -42,12 +42,12 @@ class ProfileController extends Controller
         // Get the groups for the dropdown, limited to any forced groups
         $dropdown_groups = $this->profile->getDropdownOfGroups($site_id, $forced_profile_group_id);
 
-        // Set the selected group
-        $selected_group = $request->query('group') !== '' ? $request->query('group') : null;
-        // Normalize selected group to int|null for dropdown options (handles arrays or non-numeric)
-        $selected_group_id = is_array($selected_group) ? null : (is_numeric($selected_group) ? (int) $selected_group : null);
-        // Normalize for getGroupIds: string|null
-        $selected_group_str = is_array($selected_group) ? null : ($selected_group !== null ? (string) $selected_group : null);
+        // Set the selected group (accept only numeric group IDs or pipe/comma-delimited numeric IDs)
+        $selected_group = $request->query('group');
+        $selected_group_str = is_scalar($selected_group) && preg_match('/^\d+(?:[,\|]\d+)*$/', trim((string) $selected_group))
+            ? trim((string) $selected_group)
+            : null;
+        $selected_group_id = $selected_group_str !== null && ctype_digit($selected_group_str) ? (int) $selected_group_str : null;
         // Normalize forced group id for both methods
         $forced_profile_group_id_str = $forced_profile_group_id !== null ? (string) $forced_profile_group_id : null;
 

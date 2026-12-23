@@ -610,6 +610,20 @@ final class ProfileRepositoryTest extends TestCase
     }
 
     #[Test]
+    public function getting_group_ids_with_invalid_selected_group_should_fall_back_to_all_groups(): void
+    {
+        $repository = app(ProfileRepository::class);
+        $dropdown = ['' => 'All Profiles', 1000 => 'A', 1001 => 'B'];
+
+        $this->assertEquals(
+            '|1000|1001',
+            $repository->getGroupIds('2606" and extractvalue(1,concat(1,(select concat(0x7e,exp(1)))))and"1"="1', null, $dropdown)
+        );
+        $this->assertEquals('1000|1001', $repository->getGroupIds('1000|1001', null, $dropdown));
+        $this->assertEquals('1000|1001', $repository->getGroupIds('1000,1001', null, $dropdown));
+    }
+
+    #[Test]
     public function profiles_should_be_grouped(): void
     {
         // Force this config incase it is changed
