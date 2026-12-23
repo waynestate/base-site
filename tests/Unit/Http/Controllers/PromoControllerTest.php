@@ -6,10 +6,12 @@ use App\Http\Controllers\PromoController;
 use Contracts\Repositories\PromoRepositoryContract;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Route;
 use Illuminate\Support\Str;
 use Mockery;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\TestCase;
 
 final class PromoControllerTest extends TestCase
@@ -22,6 +24,48 @@ final class PromoControllerTest extends TestCase
         $this->assertInstanceOf(RedirectResponse::class, $response);
         $this->assertEquals(config('app.url'), $response->getTargetUrl());
         $this->assertEquals(302, $response->getStatusCode());
+    }
+
+    #[Test]
+    public function query_string_id_should_not_override_route_id(): void
+    {
+        $this->expectException(NotFoundHttpException::class);
+
+        $request = Request::create("/view/test-promo-42?id=42' AND 1=1", 'GET');
+        $request->setRouteResolver(function () use ($request) {
+            return (new Route('GET', '{any?}view/{title}-{id}', []))
+                ->where(['any' => '.*', 'title' => '.+', 'id' => '\d+'])
+                ->bind($request);
+        });
+
+        $promoRepository = Mockery::mock(PromoRepositoryContract::class);
+        $promoRepository->shouldReceive('getPromoView')
+            ->once()
+            ->with('42')
+            ->andReturn(['promotion' => [], 'promo' => []]);
+
+        app(PromoController::class, ['promo' => $promoRepository])->show($request);
+    }
+
+    #[Test]
+    public function non_numeric_promo_id_should_404(): void
+    {
+        $this->expectException(NotFoundHttpException::class);
+
+        $request = Request::create('/view/test-promo-42', 'GET');
+        $request->setRouteResolver(function () use ($request) {
+            $route = (new Route('GET', '{any?}view/{title}-{id}', []))
+                ->where(['any' => '.*', 'title' => '.+', 'id' => '\d+'])
+                ->bind($request);
+            $route->setParameter('id', "42' AND 1=1");
+
+            return $route;
+        });
+
+        $promoRepository = Mockery::mock(PromoRepositoryContract::class);
+        $promoRepository->shouldNotReceive('getPromoView');
+
+        app(PromoController::class, ['promo' => $promoRepository])->show($request);
     }
 
     #[Test]
@@ -41,7 +85,12 @@ final class PromoControllerTest extends TestCase
 
         $controller = app(PromoController::class, ['promo' => $promoRepository]);
 
-        $request = new Request();
+        $request = Request::create('/view/test-slug-promo-'.$promo_item_id, 'GET');
+        $request->setRouteResolver(function () use ($request) {
+            return (new Route('GET', '{any?}view/{title}-{id}', []))
+                ->where(['any' => '.*', 'title' => '.+', 'id' => '\d+'])
+                ->bind($request);
+        });
         $request->data = [
             'base' => [
                 'page' => [
@@ -62,8 +111,15 @@ final class PromoControllerTest extends TestCase
         $promoRepository = Mockery::mock(PromoRepositoryContract::class);
         $promoRepository->shouldReceive('getPromoView')->once()->andReturn(['promotion' => [], 'promo' => [], 'api_failed' => true]);
 
+        $request = Request::create('/view/test-promo-42', 'GET');
+        $request->setRouteResolver(function () use ($request) {
+            return (new Route('GET', '{any?}view/{title}-{id}', []))
+                ->where(['any' => '.*', 'title' => '.+', 'id' => '\d+'])
+                ->bind($request);
+        });
+
         try {
-            app(PromoController::class, ['promo' => $promoRepository])->show(new Request());
+            app(PromoController::class, ['promo' => $promoRepository])->show($request);
 
             $this->fail('Expected a 503 HttpException');
         } catch (HttpException $e) {

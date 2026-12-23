@@ -65,6 +65,10 @@ class ArticleRepository implements ArticleRepositoryContract
      */
     public function find($id, $application_ids, $preview = null)
     {
+        if (! preg_match('/^\d+$/', (string) $id)) {
+            return ['article' => []];
+        }
+
         $params = [
             'method' => 'articles/'.$id,
             'application_ids' => $application_ids,

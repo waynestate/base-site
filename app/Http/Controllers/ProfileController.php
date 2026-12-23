@@ -87,7 +87,9 @@ class ProfileController extends Controller
      */
     public function show(Request $request): View
     {
-        if (empty($request->accessid)) {
+        $accessid = $request->route('accessid');
+
+        if (! is_string($accessid) || ! preg_match('/^[a-zA-Z0-9]+$/', $accessid)) {
             abort(404);
         }
 
@@ -98,7 +100,7 @@ class ProfileController extends Controller
         $site_id = $this->profile->getSiteID($request->data['base']);
 
         // Get the profile information
-        $profile = $this->profile->getProfile($site_id, $request->accessid);
+        $profile = $this->profile->getProfile($site_id, $accessid);
 
         // An API failure isn't a missing profile, so signal a temporary outage instead of a 404 or 500
         if (!empty($profile['api_failed'])) {

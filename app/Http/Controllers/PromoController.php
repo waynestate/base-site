@@ -48,7 +48,13 @@ class PromoController extends Controller
      */
     public function show(Request $request): View
     {
-        $promo = $this->promo->getPromoView($request->id);
+        $id = $request->route('id');
+
+        if (! is_scalar($id) || ! preg_match('/^\d+$/', (string) $id)) {
+            abort(404);
+        }
+
+        $promo = $this->promo->getPromoView($id);
 
         // The API failed and there's no last good copy, so signal a temporary outage instead of a 404 or 500
         if (!empty($promo['api_failed'])) {

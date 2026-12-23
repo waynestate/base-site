@@ -8,6 +8,7 @@ use App\Repositories\ProfileRepository;
 use Tests\TestCase;
 use Mockery as Mockery;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Config;
 use Factories\Page;
 use Factories\Profile;
@@ -27,6 +28,53 @@ final class ProfileControllerTest extends TestCase
 
         // Call the profile listing
         $view = $this->profileController->show(new Request());
+    }
+
+    #[Test]
+    public function query_string_accessid_should_not_override_route_accessid(): void
+    {
+        $this->expectException(NotFoundHttpException::class);
+
+        $request = Request::create(
+            "/profile/aa5629?accessid=aa5629' AND (SELECT COUNT(*) FROM session = 2) AND '1'='1",
+            'GET'
+        );
+        $request->setRouteResolver(function () use ($request) {
+            return (new Route('GET', '{any?}profile/{accessid?}', []))
+                ->where(['any' => '.*', 'accessid' => '[a-zA-Z]{2}\d{4}'])
+                ->bind($request);
+        });
+        $request->data = ['base' => ['site' => ['id' => 1]]];
+
+        $profileRepository = Mockery::mock(ProfileRepository::class)->makePartial();
+        $profileRepository->shouldReceive('getProfile')
+            ->once()
+            ->with(1, 'aa5629')
+            ->andReturn(['profile' => []]);
+
+        app(ProfileController::class, ['profile' => $profileRepository])->show($request);
+    }
+
+    #[Test]
+    public function non_alphanumeric_accessid_should_404(): void
+    {
+        $this->expectException(NotFoundHttpException::class);
+
+        $request = Request::create('/profile/aa5629', 'GET');
+        $request->setRouteResolver(function () use ($request) {
+            $route = (new Route('GET', '{any?}profile/{accessid?}', []))
+                ->where(['any' => '.*', 'accessid' => '[a-zA-Z]{2}\d{4}'])
+                ->bind($request);
+            $route->setParameter('accessid', "aa5629' AND 1=1");
+
+            return $route;
+        });
+        $request->data = ['base' => ['site' => ['id' => 1]]];
+
+        $profileRepository = Mockery::mock(ProfileRepository::class);
+        $profileRepository->shouldNotReceive('getProfile');
+
+        app(ProfileController::class, ['profile' => $profileRepository])->show($request);
     }
 
     #[Test]
@@ -95,8 +143,12 @@ final class ProfileControllerTest extends TestCase
             'profiles' => [],
         ];
 
-        $request = new Request();
-        $request->accessid = 'aa1234';
+        $request = Request::create('/profile/aa1234', 'GET');
+        $request->setRouteResolver(function () use ($request) {
+            return (new Route('GET', '{any?}profile/{accessid?}', []))
+                ->where(['any' => '.*', 'accessid' => '[a-zA-Z]{2}\d{4}'])
+                ->bind($request);
+        });
         $request->data = [
             'base' => [
                 'site' => [
@@ -123,8 +175,12 @@ final class ProfileControllerTest extends TestCase
     #[Test]
     public function profile_api_failure_should_503_with_retry_after_instead_of_404(): void
     {
-        $request = new Request();
-        $request->accessid = 'aa1234';
+        $request = Request::create('/profile/aa1234', 'GET');
+        $request->setRouteResolver(function () use ($request) {
+            return (new Route('GET', '{any?}profile/{accessid?}', []))
+                ->where(['any' => '.*', 'accessid' => '[a-zA-Z]{2}\d{4}'])
+                ->bind($request);
+        });
         $request->data = ['base' => ['site' => ['id' => 1]]];
 
         // Mock the connector failing with no stale copy to fall back to
