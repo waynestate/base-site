@@ -114,6 +114,31 @@ final class ProfileControllerTest extends TestCase
     }
 
     #[Test]
+    public function invalid_group_query_param_should_not_be_passed_to_api(): void
+    {
+        foreach ([
+            '2606" and extractvalue(1,concat(1,(select concat(0x7e,exp(1)))))and"1"="1',
+            [['1']],
+        ] as $malicious_group) {
+            $request = new Request(['group' => $malicious_group]);
+            $request->data = ['base' => app(Page::class)->create(1, true)];
+
+            $profileRepository = Mockery::mock(ProfileRepository::class)->makePartial();
+            $profileRepository->shouldReceive('getDropdownOfGroups')
+                ->once()
+                ->andReturn(['dropdown_groups' => ['' => 'All Profiles', 1000 => 'A', 1001 => 'B']]);
+            $profileRepository->shouldReceive('getProfiles')
+                ->once()
+                ->with(Mockery::any(), '|1000|1001', Mockery::any())
+                ->andReturn(['profiles' => []]);
+
+            $view = app(ProfileController::class, ['profile' => $profileRepository])->index($request);
+
+            $this->assertNull($view->getData()['selected_group']);
+        }
+    }
+
+    #[Test]
     public function group_filter_hide_should_always_hide_filtering(): void
     {
         $request = new Request();
