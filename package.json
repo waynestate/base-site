@@ -42,7 +42,7 @@
     "flickity": "^2.3.0",
     "laravel-vite-plugin": "^3.1.3",
     "mediabox": "^1.1.3",
-    "postcss": "^8.5.34",
+    "postcss": "^8.5.35",
     "postcss-scss": "^4.0.9",
     "sass": "^1.108.2",
     "slideout": "^1.0.1",
