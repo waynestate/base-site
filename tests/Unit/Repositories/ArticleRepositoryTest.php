@@ -33,6 +33,18 @@ final class ArticleRepositoryTest extends TestCase
     }
 
     #[Test]
+    public function finding_article_with_invalid_id_should_return_blank_without_calling_api(): void
+    {
+        $newsApi = Mockery::mock(News::class);
+        $newsApi->shouldNotReceive('request');
+
+        $articleRepository = app(ArticleRepository::class, ['newsApi' => $newsApi]);
+
+        $this->assertEquals(['article' => []], $articleRepository->find("123' AND 1=1", 1));
+        $this->assertEquals(['article' => []], $articleRepository->find('', 1));
+    }
+
+    #[Test]
     public function getting_articles_should_return_array_of_articles(): void
     {
         // Fake return

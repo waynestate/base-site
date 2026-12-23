@@ -195,7 +195,9 @@ class Data
             })
             ->implode('/');
 
-        return ! empty($request->any) ? $request->any.$path : $path;
+        $any = $request->route('any');
+
+        return is_string($any) && $any !== '' ? $any.$path : $path;
     }
 
     /**

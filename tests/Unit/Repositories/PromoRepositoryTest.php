@@ -453,6 +453,18 @@ final class PromoRepositoryTest extends TestCase
     }
 
     #[Test]
+    public function getting_promo_view_with_invalid_id_should_return_blank_without_calling_api(): void
+    {
+        $wsuApi = Mockery::mock(Connector::class);
+        $wsuApi->shouldNotReceive('sendRequest');
+
+        $promoRepository = app(PromoRepository::class, ['wsuApi' => $wsuApi]);
+
+        $this->assertEquals(['promotion' => [], 'promo' => []], $promoRepository->getPromoView("42' AND 1=1"));
+        $this->assertEquals(['promotion' => [], 'promo' => []], $promoRepository->getPromoView(''));
+    }
+
+    #[Test]
     public function expired_single_promo_should_be_filtered_out(): void
     {
         $promo_return = app(GenericPromo::class)->create(1, true, [

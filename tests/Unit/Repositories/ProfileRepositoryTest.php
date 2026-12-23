@@ -232,6 +232,21 @@ final class ProfileRepositoryTest extends TestCase
     }
 
     #[Test]
+    public function getting_profile_with_invalid_accessid_should_return_blank_array_without_calling_api(): void
+    {
+        $site_id = $this->faker->numberBetween(1, 10);
+
+        $wsuApi = Mockery::mock(Connector::class);
+        $wsuApi->shouldNotReceive('nextRequestProduction');
+        $wsuApi->shouldNotReceive('sendRequest');
+
+        $profileRepository = app(ProfileRepository::class, ['wsuApi' => $wsuApi]);
+
+        $this->assertEquals(['profile' => []], $profileRepository->getProfile($site_id, "aa5629' AND (SELECT COUNT(*) FROM session = 2) AND '1'='1"));
+        $this->assertEquals(['profile' => []], $profileRepository->getProfile($site_id, ''));
+    }
+
+    #[Test]
     public function getting_profile_that_doesnt_exist_should_return_blank_array(): void
     {
         $site_id = $this->faker->numberBetween(1, 10);

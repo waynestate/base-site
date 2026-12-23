@@ -54,6 +54,10 @@ class PromoRepository implements RequestDataRepositoryContract, PromoRepositoryC
      */
     public function getPromoView($id)
     {
+        if (! is_scalar($id) || ! preg_match('/^\d+$/', (string) $id)) {
+            return ['promotion' => [], 'promo' => []];
+        }
+
         if (using_local_content()) {
             $item = app(\App\Services\ContentStore::class)->findActivePromotion((int) $id) ?? [];
 

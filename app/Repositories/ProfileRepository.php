@@ -337,6 +337,10 @@ class ProfileRepository implements ProfileRepositoryContract
      */
     public function getProfile(int $site_id, string $accessid): array
     {
+        if (! preg_match('/^[a-zA-Z0-9]+$/', $accessid)) {
+            return ['profile' => []];
+        }
+
         $params = [
             'method' => 'profile.users.view',
             'site_id' => $site_id,
